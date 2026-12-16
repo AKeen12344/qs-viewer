@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="369" height="181" viewBox="-302.11 -301.667 1230 603.333">
+<title>QSpice symbol NPN</title>
+<defs>
+<path id="g20" d="M229 170L526 170L526 1309L202 1237L202 1421L524 1493L706 1493L706 170L1003 170L1003 0L229 0L229 170Z"/>
+<path id="g21" d="M354 170L988 170L988 0L135 0L135 170Q238 289 417 489.5Q596 690 642 748Q729 857 763.5 932.5Q798 1008 798 1081Q798 1200 723 1275Q648 1350 527 1350Q442 1350 347 1317Q252 1284 144 1217L144 1421Q254 1470 349.5 1495Q445 1520 524 1520Q733 1520 857 1404Q981 1288 981 1094Q981 1002 950 919.5Q919 837 837 725Q814 696 693.5 557.5Q573 419 354 170Z"/>
+<path id="g49" d="M181 1493L426 1493L1022 244L1022 1493L1198 1493L1198 0L953 0L357 1249L357 0L181 0L181 1493Z"/>
+<path id="g52" d="M726 1356Q528 1356 411.5 1192Q295 1028 295 745Q295 463 411.5 299Q528 135 726 135Q924 135 1040 299Q1156 463 1156 745Q1156 1028 1040 1192Q924 1356 726 1356ZM981 27L1220 -264L1001 -264L802 -25Q772 -27 756.5 -28Q741 -29 726 -29Q443 -29 273.5 181.5Q104 392 104 745Q104 1099 273.5 1309.5Q443 1520 726 1520Q1009 1520 1178 1309.5Q1347 1099 1347 745Q1347 485 1253 300Q1159 115 981 27Z"/>
+</defs>
+<rect x="-302.11" y="-301.667" width="1230" height="603.333" fill="#ffffff"/>
+<path d="M-200 0L-60 0" fill="none" stroke="#0000aa" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M-60 -100L-60 100" fill="none" stroke="#0000aa" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M-60 -40L100 -160" fill="none" stroke="#0000aa" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M100 -160L100 -200" fill="none" stroke="#0000aa" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M-60 40L100 160" fill="none" stroke="#0000aa" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M100 160L100 200" fill="none" stroke="#0000aa" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M190 0C190 -88.366 118.366 -160 30 -160C-58.366 -160 -130 -88.366 -130 0C-130 88.366 -58.366 160 30 160C118.366 160 190 88.366 190 0Z" fill="none" stroke="#0000aa" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M100 160L55 140L75 105Z" fill="#0000aa" stroke="#0000aa" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<g fill="#000000">
+<use xlink:href="#g52" transform="matrix(0.078 0 0 -0.078 240 13.171)"/>
+<use xlink:href="#g20" transform="matrix(0.078 0 0 -0.078 352.66 13.171)"/>
+</g>
+<g fill="#000000">
+<use xlink:href="#g21" transform="matrix(0.078 0 0 -0.078 240 113.171)"/>
+<use xlink:href="#g49" transform="matrix(0.078 0 0 -0.078 331.06 113.171)"/>
+<use xlink:href="#g21" transform="matrix(0.078 0 0 -0.078 438.126 113.171)"/>
+<use xlink:href="#g21" transform="matrix(0.078 0 0 -0.078 529.186 113.171)"/>
+<use xlink:href="#g21" transform="matrix(0.078 0 0 -0.078 620.246 113.171)"/>
+<use xlink:href="#g21" transform="matrix(0.078 0 0 -0.078 711.306 113.171)"/>
+</g>
+</svg>

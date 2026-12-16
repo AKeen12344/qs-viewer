@@ -1,0 +1,42 @@
+[package]
+name = "qsch-view"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.90"
+description = "Viewer and SVG/PNG exporter for QSpice .qsch schematics and .qsym symbols, with an embeddable iced widget"
+readme = "README.md"
+
+[lib]
+name = "qsch_view"
+path = "src/lib.rs"
+
+[[bin]]
+name = "qsch-view"
+path = "src/main.rs"
+required-features = ["gui"]
+
+[[example]]
+name = "embed"
+path = "examples/embed.rs"
+required-features = ["gui"]
+
+[features]
+default = ["gui", "png"]
+# The iced viewer widget, native file dialogs and the stand-alone application.
+gui = ["dep:iced", "dep:rfd"]
+# PNG export (rasterises the generated SVG with resvg).
+png = ["dep:resvg"]
+
+[dependencies]
+ttf-parser = "0.25"
+base64 = "0.22"
+image = { version = "0.25", default-features = false, features = ["png", "bmp", "jpeg", "gif"] }
+
+iced = { version = "0.14", optional = true, features = ["canvas", "image"] }
+rfd = { version = "0.17", optional = true }
+resvg = { version = "0.47", optional = true, default-features = false, features = ["raster-images"] }
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 4
