@@ -1,6 +1,6 @@
 # qs-viewer
+
 A utility for exporting Qsym and Qsch files for Qspice® into image formats
-Vibecoded
 =======
 
 This project is not affiliated with, endorsed by, sponsored by, or officially connected with Qorvo US, Inc., or Skyworks Solutions, Inc., or any of their subsidiaries or affiliates. All trademarks, service marks, and trade names referenced herein are the property of their respective owners. Use of them does not imply any affiliation with or endorsement by them. 
