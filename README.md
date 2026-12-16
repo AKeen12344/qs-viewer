@@ -187,3 +187,7 @@ own permissive license (`assets/DejaVu-LICENSE.txt`), which must accompany it.
 
 [iced]: https://iced.rs
 
+##Trademarks
+QSPICE is a registered trademark of Qorvo US, Inc., now part of Skyworks Solutions, Inc. Qorvo is a registered trademark of Qorvo US, Inc. Skyworks is a registered trademark of Skyworks Solutions, Inc.
+
+
