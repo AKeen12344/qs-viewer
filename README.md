@@ -2,6 +2,9 @@
 A utility for exporting Qsym and Qsch files for Qspice® into image formats
 Vibecoded
 =======
+
+This project is not affiliated with, endorsed by, sponsored by, or officially connected with Qorvo US, Inc., or Skyworks Solutions, Inc., or any of their subsidiaries or affiliates. All trademarks, service marks, and trade names referenced herein are the property of their respective owners. Use of them does not imply any affiliation with or endorsement by them. 
+
 # qsch-view
 
 View and export QSpice schematics (`.qsch`) and symbols (`.qsym`).
@@ -186,8 +189,4 @@ MIT license. The bundled DejaVu Sans Condensed font is under its
 own permissive license (`assets/DejaVu-LICENSE.txt`), which must accompany it.
 
 [iced]: https://iced.rs
-
-##Trademarks
-QSPICE is a registered trademark of Qorvo US, Inc., now part of Skyworks Solutions, Inc. Qorvo is a registered trademark of Qorvo US, Inc. Skyworks is a registered trademark of Skyworks Solutions, Inc.
-
 
