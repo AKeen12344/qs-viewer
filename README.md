@@ -12,7 +12,7 @@ View and export QSpice schematics (`.qsch`) and symbols (`.qsym`).
   parser / drawing / SVG / PNG code works with no GUI at all.
 
 It is written from *QSpice Schematic and Symbol File Formats* (an unofficial reference by The QParser2
-Project, v0.1) and contains none of that project's code.
+Project, v0.1) and contains none of that project's code. However, this project *is* vibecoded.
 
 ![The viewer showing the sample schematic](docs/window.png)
 
@@ -43,7 +43,7 @@ qsch-view amp.qsch --export amp.png --dpi 600 --transparent
 | Fit to window | **Fit** or `0` |
 | See reading problems | **Show warnings** appears in the status bar when a file had unreadable or unexpected records |
 
-The format has no physical size, so export resolution uses the reference's convention of
+The format has no physical size, so export resolution uses the references' convention of
 1000 schematic units = 1 inch: "300 dpi" means 0.3 pixels per unit. Lines are never drawn thinner than
 one output pixel.
 
@@ -89,7 +89,7 @@ let png = qsch_view::raster::to_png(&scene, &qsch_view::ExportOptions::default()
 | `gui` | yes | iced viewer, native dialogs (`rfd`), the `qsch-view` binary |
 | `png` | yes | PNG export (rasterises the SVG with `resvg`) |
 
-## How it is organised
+## How it is organized
 
 ```
 parse.rs   bytes → model.rs   (tolerant: bad records become warnings, never abort the file)
@@ -107,7 +107,7 @@ Checked:
 
 * 58 automated tests, including every example and table in the reference that can be checked
   numerically (rotation matrices, coil loop and zigzag peak counts, arc directions, bus taps, encodings,
-  overbars, disabled pins), and a sweep of export resolutions for edge artefacts.
+  overbars, disabled pins), and a sweep of export resolutions for edge artifacts.
 * All files in `samples/` read without warnings and export; truncated or corrupted copies do not panic.
   `samples/appendix_a.qsch` is Appendix A of the reference verbatim; `samples/showcase.qsch` is built by
   `tools/make_samples.py` to exercise every record type, all rotation/mirror cases, buses, images and
@@ -129,10 +129,10 @@ Checked:
 
 ## Where the reference is silent, and what this does instead
 
-The reference says what it does not know; these are the places this program had to choose. All colours
+The reference says what it does not know; these are the places this program had to choose. All colors
 are in `Theme` and can be replaced.
 
-* **Default colours** for wires, buses, symbols, text, junctions and so on (the file only says "use the
+* **Default colors** for wires, buses, symbols, text, junctions and so on (the file only says "use the
   default"), and the sizes of port frames, tap triangles and bus thickness. The reference gives only: CAD
   line width 1.5, the yellow "solid annotation" fill, grey hierarchical blocks with a blue border, red
   bus-tap errors.
@@ -157,16 +157,16 @@ are in `Theme` and can be replaced.
   fitted to one screenshot of QSpice's own L1 inductor symbol, not derived from QSpice's source (which is
   GPL-3.0 and was not consulted). Very long or very flat coils, and coils placed sideways or mirrored, follow
   the same rule but have not been compared with QSpice.
-* **Font**: DejaVu Sans Condensed scaled to the reference's cap height (116 units per 1.0 of font size).
+* **Font**: DejaVu Sans Condensed scaled to the references' cap height (116 units per 1.0 of font size).
   Its widths are close to Tahoma's (the average letter is within a few per cent), but individual letters
   differ, notably `<`, `>` and `=`, which are wider (a label such as `Turns=1 1 1` comes out about 5 % wider).
 * **Where text sits on its anchor.** The anchor refers to the font's line box (Tahoma's ascent above the
-  baseline and descent below it), not to the top of the capital letters. For a vertically centred
+  baseline and descent below it), not to the top of the capital letters. For a vertically centered
   attribute this reproduces QSpice's own inductor symbol to within about 2 units (both `L1` and `<val>`,
   horizontally and vertically). Top and bottom alignment follow from the same model but have only been
-  checked against that one centred case.
+  checked against that one centered case.
 * **Unconnected-pin marker**: a small filled box about 20 units across with a tiny cross at the pin's
-  end, sized from a screenshot of QSpice. Only its colour (red) is our choice. A `.qsym` opened on its own
+  end, sized from a screenshot of QSpice. Only its color (red) is our choice. A `.qsym` opened on its own
   shows no markers, because the reference defines them for pins in a schematic.
 * **Known difference, cause not found:** in one transformer example, the attribute `Turns=1 1 1` sits about
   50 units lower and 45 to 90 units off sideways compared with QSpice, while the other texts of that
@@ -180,10 +180,10 @@ are in `Theme` and can be replaced.
 * `.qsch` files without the header are accepted (QSpice itself requires it).
 * The `library file:` property is kept as written and not drawn.
 
-## Licence
+## License
 
 MIT license. The bundled DejaVu Sans Condensed font is under its
-own permissive licence (`assets/DejaVu-LICENSE.txt`), which must accompany it.
+own permissive license (`assets/DejaVu-LICENSE.txt`), which must accompany it.
 
 [iced]: https://iced.rs
 
