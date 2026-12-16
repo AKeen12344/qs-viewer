@@ -1,6 +1,6 @@
-<<<<<<< HEAD
 # qs-viewer
 A utility for exporting Qsym and Qsch files for Qspice® into image formats
+Vibecoded
 =======
 # qsch-view
 
@@ -182,8 +182,8 @@ are in `Theme` and can be replaced.
 
 ## Licence
 
-No licence is set for this code; choose one before publishing. The bundled DejaVu Sans Condensed font is under its
+MIT license. The bundled DejaVu Sans Condensed font is under its
 own permissive licence (`assets/DejaVu-LICENSE.txt`), which must accompany it.
 
 [iced]: https://iced.rs
->>>>>>> 65d9b26 (Initial commit)
+
