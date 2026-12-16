@@ -11,8 +11,8 @@ View and export QSpice schematics (`.qsch`) and symbols (`.qsym`).
 * **Embeddable**: the viewer is an ordinary iced component you can drop into your own application, and the
   parser / drawing / SVG / PNG code works with no GUI at all.
 
-It is written from *QSpice Schematic and Symbol File Formats* (an unofficial reference by The QParser2
-Project, v0.1) and contains none of that project's code. However, this project *is* vibecoded.
+It is written from *QSpice Schematic and Symbol File Formats* (an unofficial reference by [The QParser2
+Project](https://github.com/robdunn4/QSpice), v0.1) and contains none of that project's code. However, this project *is* vibecoded.
 
 ![The viewer showing the sample schematic](docs/window.png)
 
