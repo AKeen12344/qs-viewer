@@ -3,7 +3,7 @@
 
 use std::fmt;
 
-use image::{ImageEncoder, codecs::png::PngEncoder, ExtendedColorType};
+use image::{codecs::png::PngEncoder, ExtendedColorType, ImageEncoder};
 use resvg::{tiny_skia, usvg};
 
 use crate::scene::Scene;
@@ -47,16 +47,25 @@ pub struct Raster {
 pub fn render(scene: &Scene, opts: &ExportOptions) -> Result<Raster, RasterError> {
     let (w, h) = opts.pixel_size(scene);
     if w > MAX_SIDE || h > MAX_SIDE {
-        return Err(RasterError::TooLarge { width: w, height: h });
+        return Err(RasterError::TooLarge {
+            width: w,
+            height: h,
+        });
     }
     let svg = to_svg(scene, opts);
-    let tree = usvg::Tree::from_str(&svg, &usvg::Options::default())
+    // Text is exported as glyph outlines, so rasterizing needs no font resolver.
+    let resolvers = usvg::Resolvers::default();
+    let tree = usvg::Tree::from_str(&svg, &usvg::Options::default(), &resolvers)
         .map_err(|e| RasterError::Svg(e.to_string()))?;
     let mut pixmap = tiny_skia::Pixmap::new(w, h).ok_or(RasterError::Alloc(w, h))?;
     // The SVG’s own size is `w × h` already, so the identity transform fits.
     let sx = w as f32 / tree.size().width();
     let sy = h as f32 / tree.size().height();
-    resvg::render(&tree, tiny_skia::Transform::from_scale(sx, sy), &mut pixmap.as_mut());
+    resvg::render(
+        &tree,
+        tiny_skia::Transform::from_scale(sx, sy),
+        &mut pixmap.as_mut(),
+    );
 
     // tiny-skia stores premultiplied pixels; PNG wants straight alpha.
     let mut rgba = Vec::with_capacity(pixmap.data().len());
@@ -64,7 +73,11 @@ pub fn render(scene: &Scene, opts: &ExportOptions) -> Result<Raster, RasterError
         let c = px.demultiply();
         rgba.extend_from_slice(&[c.red(), c.green(), c.blue(), c.alpha()]);
     }
-    Ok(Raster { width: w, height: h, rgba })
+    Ok(Raster {
+        width: w,
+        height: h,
+        rgba,
+    })
 }
 
 /// Renders the scene and encodes it as a PNG file.
@@ -111,20 +124,46 @@ mod tests {
 
     #[test]
     fn opaque_export_has_no_transparent_edge_at_any_resolution() {
-        let s = scene("«schematic\n  «wire (0,0) (1234,0) \"N01\"»\n  «wire (0,0) (0,777) \"N01\"»\n»\n");
+        let s = scene(
+            "«schematic\n  «wire (0,0) (1234,0) \"N01\"»\n  «wire (0,0) (0,777) \"N01\"»\n»\n",
+        );
         for dpi in [72.0, 96.0, 150.0, 211.0, 300.0, 333.3, 600.0] {
-            let r = render(&s, &ExportOptions { dpi, ..Default::default() }).unwrap();
+            let r = render(
+                &s,
+                &ExportOptions {
+                    dpi,
+                    ..Default::default()
+                },
+            )
+            .unwrap();
             let bad = r.rgba.chunks_exact(4).filter(|p| p[3] != 255).count();
-            assert_eq!(bad, 0, "{bad} non-opaque pixels at {dpi} dpi ({}x{})", r.width, r.height);
+            assert_eq!(
+                bad, 0,
+                "{bad} non-opaque pixels at {dpi} dpi ({}x{})",
+                r.width, r.height
+            );
         }
     }
 
     #[test]
     fn transparent_background_and_size_limit() {
         let s = scene("«schematic\n  «wire (0,0) (1000,0) \"N01\"»\n»\n");
-        let r = render(&s, &ExportOptions { transparent: true, ..Default::default() }).unwrap();
+        let r = render(
+            &s,
+            &ExportOptions {
+                transparent: true,
+                ..Default::default()
+            },
+        )
+        .unwrap();
         assert_eq!(r.rgba[3], 0);
-        let big = ExportOptions { dpi: 1e7, ..Default::default() };
-        assert!(matches!(render(&s, &big), Err(RasterError::TooLarge { .. })));
+        let big = ExportOptions {
+            dpi: 1e7,
+            ..Default::default()
+        };
+        assert!(matches!(
+            render(&s, &big),
+            Err(RasterError::TooLarge { .. })
+        ));
     }
 }

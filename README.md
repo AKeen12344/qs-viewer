@@ -1,15 +1,12 @@
 # qs-viewer
 
 A utility for exporting Qsym and Qsch files for Qspice® into image formats
-=======
 
 This project is not affiliated with, endorsed by, sponsored by, or officially connected with Qorvo US, Inc., or Skyworks Solutions, Inc., or any of their subsidiaries or affiliates. All trademarks, service marks, and trade names referenced herein are the property of their respective owners. Use of them does not imply any affiliation with or endorsement by them. 
 
-# qsch-view
-
 View and export QSpice schematics (`.qsch`) and symbols (`.qsym`).
 
-* **Stand-alone viewer** (`qsch-view`) built with [iced]: pan, zoom, native *Open…* dialog, drag-and-drop.
+* **Stand-alone viewer** (`qs-viewer`) built with [iced]: pan, zoom, native *Open…* dialog, drag-and-drop.
 * **Export to SVG and PNG** from the window, or headless from the command line.
 * **Embeddable**: the viewer is an ordinary iced component you can drop into your own application, and the
   parser / drawing / SVG / PNG code works with no GUI at all.
@@ -31,8 +28,8 @@ cargo run --release -- samples/showcase.qsch # open a file straight away
 ### Command line (no window)
 
 ```sh
-qsch-view amp.qsch --export amp.svg
-qsch-view amp.qsch --export amp.png --dpi 600 --transparent
+qs-viewer amp.qsch --export amp.svg
+qs-viewer amp.qsch --export amp.png --dpi 600 --transparent
 ```
 
 ### In the window
@@ -56,7 +53,7 @@ Hold a `Viewer` in your state and forward its messages (see `examples/embed.rs`,
 from in-memory bytes):
 
 ```rust
-use qsch_view::viewer::{self, Viewer};
+use qs_viewer::viewer::{self, Viewer};
 
 enum Msg { Viewer(viewer::Message), /* your own messages */ }
 
@@ -78,18 +75,18 @@ Other entry points: `Viewer::open(path)`, `Viewer::load_bytes(name, bytes)`, `Vi
 ### Without a GUI
 
 ```toml
-qsch-view = { path = "../qsch-view", default-features = false, features = ["png"] }  # or no features at all
+qs-viewer = { path = "../qs-viewer", default-features = false, features = ["png"] }  # or no features at all
 ```
 
 ```rust
-let scene = qsch_view::Scene::from_bytes(&std::fs::read("amp.qsch")?, &qsch_view::Theme::default())?;
-let svg = qsch_view::to_svg(&scene, &qsch_view::ExportOptions::default());
-let png = qsch_view::raster::to_png(&scene, &qsch_view::ExportOptions::default())?; // feature "png"
+let scene = qs_viewer::Scene::from_bytes(&std::fs::read("amp.qsch")?, &qs_viewer::Theme::default())?;
+let svg = qs_viewer::to_svg(&scene, &qs_viewer::ExportOptions::default());
+let png = qs_viewer::raster::to_png(&scene, &qs_viewer::ExportOptions::default())?; // feature "png"
 ```
 
 | Feature | Default | Adds |
 |---|---|---|
-| `gui` | yes | iced viewer, native dialogs (`rfd`), the `qsch-view` binary |
+| `gui` | yes | iced viewer, native dialogs (`rfd`), the `qs-viewer` binary |
 | `png` | yes | PNG export (rasterises the SVG with `resvg`) |
 
 ## How it is organized

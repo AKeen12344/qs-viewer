@@ -9,7 +9,7 @@
 
 use iced::widget::{button, column, container, row, text};
 use iced::{Element, Length, Subscription, Task};
-use qsch_view::viewer::{self, Viewer};
+use qs_viewer::viewer::{self, Viewer};
 
 /// The host’s own messages, plus the viewer’s, wrapped.
 #[derive(Debug, Clone)]
@@ -59,7 +59,13 @@ fn view(host: &Host) -> Element<'_, Msg> {
     // … or, for a host with its own toolbar, only the drawing surface:
     // let viewer_ui = host.viewer.canvas().map(Msg::Viewer);
 
-    row![container(side).height(Length::Fill).style(container::bordered_box), viewer_ui].into()
+    row![
+        container(side)
+            .height(Length::Fill)
+            .style(container::bordered_box),
+        viewer_ui
+    ]
+    .into()
 }
 
 fn subscription(_: &Host) -> Subscription<Msg> {
@@ -72,12 +78,18 @@ fn main() -> iced::Result {
         || {
             let mut viewer = Viewer::new();
             let _ = viewer.load_bytes("appendix_a.qsch", APPENDIX_A);
-            (Host { viewer, notes: String::new() }, Task::none())
+            (
+                Host {
+                    viewer,
+                    notes: String::new(),
+                },
+                Task::none(),
+            )
         },
         update,
         view,
     )
-    .title("Embedding qsch-view")
+    .title("Embedding qs-viewer")
     .subscription(subscription)
     .theme(|_: &Host| iced::Theme::Light)
     .window_size((1000.0, 680.0))

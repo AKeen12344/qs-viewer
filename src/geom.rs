@@ -115,7 +115,14 @@ impl Affine {
     };
 
     pub const fn new(m11: f64, m12: f64, m21: f64, m22: f64, tx: f64, ty: f64) -> Self {
-        Affine { m11, m12, m21, m22, tx, ty }
+        Affine {
+            m11,
+            m12,
+            m21,
+            m22,
+            tx,
+            ty,
+        }
     }
 
     pub fn translate(x: f64, y: f64) -> Self {
@@ -142,7 +149,10 @@ impl Affine {
 
     /// Applies only the linear part (no translation).
     pub fn apply_vec(&self, v: Pt) -> Pt {
-        Pt::new(self.m11 * v.x + self.m12 * v.y, self.m21 * v.x + self.m22 * v.y)
+        Pt::new(
+            self.m11 * v.x + self.m12 * v.y,
+            self.m21 * v.x + self.m22 * v.y,
+        )
     }
 
     /// `self` first, then `next`.

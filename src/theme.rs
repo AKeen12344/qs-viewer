@@ -27,7 +27,11 @@ impl Rgba {
 
     /// Decodes the RGB bytes of a `0xMMBBGGRR` value (ignoring the mode byte).
     pub const fn from_bgr(v: u32) -> Self {
-        Rgba::rgb((v & 0xff) as u8, ((v >> 8) & 0xff) as u8, ((v >> 16) & 0xff) as u8)
+        Rgba::rgb(
+            (v & 0xff) as u8,
+            ((v >> 8) & 0xff) as u8,
+            ((v >> 16) & 0xff) as u8,
+        )
     }
 
     /// `#rrggbb`
@@ -118,7 +122,11 @@ impl Theme {
     /// Drawn thickness for a file line-width value: 0 means the default CAD
     /// width; any width `w` draws `w + 1` units thick.
     pub fn thickness(&self, width: i32) -> f64 {
-        let w = if width <= 0 { self.cad_line_width } else { width as f64 };
+        let w = if width <= 0 {
+            self.cad_line_width
+        } else {
+            width as f64
+        };
         w + 1.0
     }
 
