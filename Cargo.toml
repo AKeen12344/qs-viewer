@@ -1,5 +1,5 @@
 [package]
-name = "qsch-view"
+name = "qs-viewer"
 version = "0.1.0"
 edition = "2021"
 rust-version = "1.90"
@@ -7,11 +7,11 @@ description = "Viewer and SVG/PNG exporter for QSpice .qsch schematics and .qsym
 readme = "README.md"
 
 [lib]
-name = "qsch_view"
+name = "qs_viewer"
 path = "src/lib.rs"
 
 [[bin]]
-name = "qsch-view"
+name = "qs-viewer"
 path = "src/main.rs"
 required-features = ["gui"]
 
@@ -33,8 +33,8 @@ base64 = "0.22"
 image = { version = "0.25", default-features = false, features = ["png", "bmp", "jpeg", "gif"] }
 
 iced = { version = "0.14", optional = true, features = ["canvas", "image"] }
-rfd = { version = "0.17", optional = true }
-resvg = { version = "0.47", optional = true, default-features = false, features = ["raster-images"] }
+rfd = { version = "0.18", optional = true }
+resvg = { version = "0.51", optional = true, default-features = false, features = ["raster-images"] }
 
 [profile.release]
 opt-level = 3

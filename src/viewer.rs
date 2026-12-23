@@ -6,7 +6,7 @@
 //! `Viewer` in its own state, wrapping the messages, and forwarding them:
 //!
 //! ```ignore
-//! enum HostMessage { Viewer(qsch_view::viewer::Message), /* … */ }
+//! enum HostMessage { Viewer(qs_viewer::viewer::Message), /* … */ }
 //!
 //! fn update(host: &mut Host, msg: HostMessage) -> Task<HostMessage> {
 //!     match msg {
@@ -792,7 +792,7 @@ mod tests {
         let mut viewer = Viewer::new();
         viewer.load_bytes("a.qsch", include_bytes!("../samples/appendix_a.qsch")).unwrap();
         let scene = viewer.scene().unwrap();
-        let dir = std::env::temp_dir().join(format!("qsch-view-test-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("qs-viewer-test-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let opts = viewer.export_options();
 

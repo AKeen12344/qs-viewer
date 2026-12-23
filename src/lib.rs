@@ -1,4 +1,4 @@
-//! # qsch-view
+//! # qs-viewer
 //!
 //! Reads QSpice schematic (`.qsch`) and symbol (`.qsym`) files and draws them.
 //! The file formats are described in *QSpice Schematic and Symbol File
@@ -10,11 +10,11 @@
 //! **Core (no GUI dependencies).** Always available:
 //!
 //! ```no_run
-//! use qsch_view::{Scene, Theme, ExportOptions};
+//! use qs_viewer::{Scene, Theme, ExportOptions};
 //!
 //! let bytes = std::fs::read("amp.qsch")?;
 //! let scene = Scene::from_bytes(&bytes, &Theme::default())?;
-//! std::fs::write("amp.svg", qsch_view::svg::to_svg(&scene, &ExportOptions::default()))?;
+//! std::fs::write("amp.svg", qs_viewer::svg::to_svg(&scene, &ExportOptions::default()))?;
 //! # Ok::<(), Box<dyn std::error::Error>>(())
 //! ```
 //!
@@ -27,7 +27,7 @@
 //! iced component – toolbar, pan/zoom canvas, native open/save dialogs, SVG
 //! and PNG export – that can be placed inside any iced application, and
 //! [`viewer::canvas`] is just the drawing surface for hosts that bring
-//! their own chrome. The `qsch-view` binary is a thin stand-alone shell
+//! their own chrome. The `qs-viewer` binary is a thin stand-alone shell
 //! around it.
 
 pub mod font;

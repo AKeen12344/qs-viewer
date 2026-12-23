@@ -9,7 +9,7 @@
 
 use iced::widget::{button, column, container, row, text};
 use iced::{Element, Length, Subscription, Task};
-use qsch_view::viewer::{self, Viewer};
+use qs_viewer::viewer::{self, Viewer};
 
 /// The host’s own messages, plus the viewer’s, wrapped.
 #[derive(Debug, Clone)]
@@ -77,7 +77,7 @@ fn main() -> iced::Result {
         update,
         view,
     )
-    .title("Embedding qsch-view")
+    .title("Embedding qs-viewer")
     .subscription(subscription)
     .theme(|_: &Host| iced::Theme::Light)
     .window_size((1000.0, 680.0))

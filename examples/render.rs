@@ -5,7 +5,7 @@
 //! cargo run --example render --no-default-features --features png -- in.qsym out.png 300
 //! ```
 
-use qsch_view::{ExportOptions, Scene, Theme};
+use qs_viewer::{ExportOptions, Scene, Theme};
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let args: Vec<String> = std::env::args().skip(1).collect();
@@ -14,7 +14,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         std::process::exit(2);
     }
     let bytes = std::fs::read(&args[0])?;
-    let doc = qsch_view::parse(&bytes)?;
+    let doc = qs_viewer::parse(&bytes)?;
     for w in &doc.warnings {
         eprintln!("warning: {w}");
     }
@@ -28,11 +28,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     }
     if args[1].to_ascii_lowercase().ends_with(".png") {
         #[cfg(feature = "png")]
-        std::fs::write(&args[1], qsch_view::raster::to_png(&scene, &opts)?)?;
+        std::fs::write(&args[1], qs_viewer::raster::to_png(&scene, &opts)?)?;
         #[cfg(not(feature = "png"))]
         return Err("built without the `png` feature".into());
     } else {
-        std::fs::write(&args[1], qsch_view::svg::to_svg(&scene, &opts))?;
+        std::fs::write(&args[1], qs_viewer::svg::to_svg(&scene, &opts))?;
     }
     println!("wrote {} ({} primitives)", args[1], scene.prims.len());
     Ok(())

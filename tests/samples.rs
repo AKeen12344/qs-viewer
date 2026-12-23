@@ -1,6 +1,6 @@
 //! Every file in `samples/` must read, draw and export.
 
-use qsch_view::{ExportOptions, Root, Scene, SceneKind, Theme};
+use qs_viewer::{ExportOptions, Root, Scene, SceneKind, Theme};
 
 fn sample(name: &str) -> Vec<u8> {
     std::fs::read(format!("{}/samples/{name}", env!("CARGO_MANIFEST_DIR"))).unwrap()
@@ -8,7 +8,7 @@ fn sample(name: &str) -> Vec<u8> {
 
 #[test]
 fn appendix_a_reads_cleanly() {
-    let doc = qsch_view::parse(&sample("appendix_a.qsch")).unwrap();
+    let doc = qs_viewer::parse(&sample("appendix_a.qsch")).unwrap();
     assert!(doc.had_header);
     assert!(doc.warnings.is_empty(), "{:?}", doc.warnings);
     let Root::Schematic(s) = &doc.root else { panic!("not a schematic") };
@@ -21,9 +21,9 @@ fn appendix_a_reads_cleanly() {
 #[test]
 fn symbols_with_and_without_header() {
     // installed QSpice symbols have no header; saved ones do
-    let plain = qsch_view::parse(&sample("resistor.qsym")).unwrap();
+    let plain = qs_viewer::parse(&sample("resistor.qsym")).unwrap();
     assert!(!plain.had_header);
-    let with = qsch_view::parse(&sample("transistor.qsym")).unwrap();
+    let with = qs_viewer::parse(&sample("transistor.qsym")).unwrap();
     assert!(with.had_header);
     for d in [&plain, &with] {
         assert!(d.warnings.is_empty(), "{:?}", d.warnings);
@@ -36,7 +36,7 @@ fn symbols_with_and_without_header() {
 
 #[test]
 fn hierarchical_block_symbol() {
-    let doc = qsch_view::parse(&sample("block.qsym")).unwrap();
+    let doc = qs_viewer::parse(&sample("block.qsym")).unwrap();
     let Root::Symbol(s) = &doc.root else { panic!() };
     assert!(s.is_hierarchical_block());
     // the second pin label is stored as UTF-8 with a byte-order mark and overbar markers
@@ -49,11 +49,11 @@ fn every_sample_exports_to_svg_and_png() {
         let scene = Scene::from_bytes(&sample(name), &Theme::default()).unwrap_or_else(|e| panic!("{name}: {e}"));
         assert!(!scene.prims.is_empty(), "{name} drew nothing");
         let opts = ExportOptions { dpi: 100.0, ..Default::default() };
-        let svg = qsch_view::to_svg(&scene, &opts);
+        let svg = qs_viewer::to_svg(&scene, &opts);
         assert!(svg.trim_end().ends_with("</svg>"), "{name}");
         #[cfg(feature = "png")]
         {
-            let png = qsch_view::raster::to_png(&scene, &opts).unwrap_or_else(|e| panic!("{name}: {e}"));
+            let png = qs_viewer::raster::to_png(&scene, &opts).unwrap_or_else(|e| panic!("{name}: {e}"));
             assert_eq!(&png[1..4], b"PNG", "{name}");
         }
     }
@@ -61,13 +61,13 @@ fn every_sample_exports_to_svg_and_png() {
 
 #[test]
 fn showcase_exercises_the_unusual_records() {
-    let doc = qsch_view::parse(&sample("showcase.qsch")).unwrap();
+    let doc = qs_viewer::parse(&sample("showcase.qsch")).unwrap();
     // the only warnings allowed are drawing hints, never unreadable records
     assert!(doc.warnings.is_empty(), "{:?}", doc.warnings);
     let scene = Scene::build(&doc, &Theme::default());
     // the upright and the tilted rectangle embed the same picture: it is stored once, drawn twice
     assert_eq!(scene.images.len(), 1);
-    let drawn = scene.prims.iter().filter(|p| matches!(p, qsch_view::scene::Prim::Image(_))).count();
+    let drawn = scene.prims.iter().filter(|p| matches!(p, qs_viewer::scene::Prim::Image(_))).count();
     assert_eq!(drawn, 2);
     let Root::Schematic(s) = &doc.root else { panic!() };
     assert!(s.components.iter().any(|c| c.stuffing == 1));

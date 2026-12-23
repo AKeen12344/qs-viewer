@@ -50,7 +50,9 @@ pub fn render(scene: &Scene, opts: &ExportOptions) -> Result<Raster, RasterError
         return Err(RasterError::TooLarge { width: w, height: h });
     }
     let svg = to_svg(scene, opts);
-    let tree = usvg::Tree::from_str(&svg, &usvg::Options::default())
+    // Text is exported as glyph outlines, so rasterizing needs no font resolver.
+    let resolvers = usvg::Resolvers::default();
+    let tree = usvg::Tree::from_str(&svg, &usvg::Options::default(), &resolvers)
         .map_err(|e| RasterError::Svg(e.to_string()))?;
     let mut pixmap = tiny_skia::Pixmap::new(w, h).ok_or(RasterError::Alloc(w, h))?;
     // The SVG’s own size is `w × h` already, so the identity transform fits.
