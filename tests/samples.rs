@@ -11,7 +11,9 @@ fn appendix_a_reads_cleanly() {
     let doc = qs_viewer::parse(&sample("appendix_a.qsch")).unwrap();
     assert!(doc.had_header);
     assert!(doc.warnings.is_empty(), "{:?}", doc.warnings);
-    let Root::Schematic(s) = &doc.root else { panic!("not a schematic") };
+    let Root::Schematic(s) = &doc.root else {
+        panic!("not a schematic")
+    };
     assert_eq!(s.components.len(), 2);
     assert_eq!(s.wires.len(), 7);
     assert_eq!(s.nets.len(), 2);
@@ -45,15 +47,27 @@ fn hierarchical_block_symbol() {
 
 #[test]
 fn every_sample_exports_to_svg_and_png() {
-    for name in ["appendix_a.qsch", "showcase.qsch", "resistor.qsym", "transistor.qsym", "block.qsym", "latch.qsym"] {
-        let scene = Scene::from_bytes(&sample(name), &Theme::default()).unwrap_or_else(|e| panic!("{name}: {e}"));
+    for name in [
+        "appendix_a.qsch",
+        "showcase.qsch",
+        "resistor.qsym",
+        "transistor.qsym",
+        "block.qsym",
+        "latch.qsym",
+    ] {
+        let scene = Scene::from_bytes(&sample(name), &Theme::default())
+            .unwrap_or_else(|e| panic!("{name}: {e}"));
         assert!(!scene.prims.is_empty(), "{name} drew nothing");
-        let opts = ExportOptions { dpi: 100.0, ..Default::default() };
+        let opts = ExportOptions {
+            dpi: 100.0,
+            ..Default::default()
+        };
         let svg = qs_viewer::to_svg(&scene, &opts);
         assert!(svg.trim_end().ends_with("</svg>"), "{name}");
         #[cfg(feature = "png")]
         {
-            let png = qs_viewer::raster::to_png(&scene, &opts).unwrap_or_else(|e| panic!("{name}: {e}"));
+            let png =
+                qs_viewer::raster::to_png(&scene, &opts).unwrap_or_else(|e| panic!("{name}: {e}"));
             assert_eq!(&png[1..4], b"PNG", "{name}");
         }
     }
@@ -67,9 +81,15 @@ fn showcase_exercises_the_unusual_records() {
     let scene = Scene::build(&doc, &Theme::default());
     // the upright and the tilted rectangle embed the same picture: it is stored once, drawn twice
     assert_eq!(scene.images.len(), 1);
-    let drawn = scene.prims.iter().filter(|p| matches!(p, qs_viewer::scene::Prim::Image(_))).count();
+    let drawn = scene
+        .prims
+        .iter()
+        .filter(|p| matches!(p, qs_viewer::scene::Prim::Image(_)))
+        .count();
     assert_eq!(drawn, 2);
-    let Root::Schematic(s) = &doc.root else { panic!() };
+    let Root::Schematic(s) = &doc.root else {
+        panic!()
+    };
     assert!(s.components.iter().any(|c| c.stuffing == 1));
     assert!(s.components.iter().any(|c| c.stuffing == 2));
     assert!(s.components.iter().any(|c| c.rotation & 8 != 0));

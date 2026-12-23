@@ -84,7 +84,10 @@ impl Font {
         FONT.get_or_init(|| {
             let face = Face::parse(FONT_BYTES, 0).expect("embedded font is valid");
             let upm = face.units_per_em() as f64;
-            let cap = face.capital_height().map(|c| c as f64 / upm).unwrap_or(0.729);
+            let cap = face
+                .capital_height()
+                .map(|c| c as f64 / upm)
+                .unwrap_or(0.729);
             Font {
                 face,
                 units_per_em: upm,
@@ -188,7 +191,12 @@ pub fn layout(text: &str, size: f64, h: HAlign, v: VAlign) -> TextBlock {
         VAlign::Bottom => -(desc + (n - 1) as f64 * pitch),
     };
 
-    let mut block = TextBlock { scale, em, bar_width: 0.055 * em, ..TextBlock::default() };
+    let mut block = TextBlock {
+        scale,
+        em,
+        bar_width: 0.055 * em,
+        ..TextBlock::default()
+    };
     let (mut bx0, mut bx1) = (f64::INFINITY, f64::NEG_INFINITY);
 
     for (i, line) in lines.iter().enumerate() {
@@ -227,23 +235,40 @@ pub fn layout(text: &str, size: f64, h: HAlign, v: VAlign) -> TextBlock {
             }
             if !barred {
                 if let Some(x0) = bar_from.take() {
-                    block.bars.push(Bar { x0, x1: x, y: baseline - cap - 0.09 * em });
+                    block.bars.push(Bar {
+                        x0,
+                        x1: x,
+                        y: baseline - cap - 0.09 * em,
+                    });
                 }
             }
             if !c.is_whitespace() && !c.is_control() {
-                block.glyphs.push(PlacedGlyph { gid: font.glyph_id(c), x, y: baseline });
+                block.glyphs.push(PlacedGlyph {
+                    gid: font.glyph_id(c),
+                    x,
+                    y: baseline,
+                });
             }
             x += advances[k];
         }
         if let Some(x0) = bar_from {
-            block.bars.push(Bar { x0, x1: x, y: baseline - cap - 0.09 * em });
+            block.bars.push(Bar {
+                x0,
+                x1: x,
+                y: baseline - cap - 0.09 * em,
+            });
         }
 
         bx0 = bx0.min(x_start);
         bx1 = bx1.max(x_start + width);
     }
 
-    block.bbox = [bx0, first_baseline - cap, bx1, first_baseline + (n - 1) as f64 * pitch + desc];
+    block.bbox = [
+        bx0,
+        first_baseline - cap,
+        bx1,
+        first_baseline + (n - 1) as f64 * pitch + desc,
+    ];
     block
 }
 
@@ -278,7 +303,12 @@ mod tests {
         let two = layout("H\nH", 1.0, HAlign::Left, VAlign::Center);
         let pitch = (LINE_ASCENT_EM + LINE_DESCENT_EM) * two.em;
         assert!((two.glyphs[1].y - two.glyphs[0].y - pitch).abs() < 1e-9);
-        assert!((two.glyphs[0].y + two.glyphs[1].y - 2.0 * (LINE_ASCENT_EM - LINE_DESCENT_EM) * two.em / 2.0 * 1.0).abs() < 1e-6);
+        assert!(
+            (two.glyphs[0].y + two.glyphs[1].y
+                - 2.0 * (LINE_ASCENT_EM - LINE_DESCENT_EM) * two.em / 2.0 * 1.0)
+                .abs()
+                < 1e-6
+        );
     }
 
     #[test]
@@ -289,7 +319,10 @@ mod tests {
         assert_eq!(l.bbox[0], 0.0);
         assert!((r.bbox[2]).abs() < 1e-9);
         assert!((c.bbox[0] + c.bbox[2]).abs() < 1e-9);
-        assert!(l.bbox[3] <= 1e-9 && l.bbox[3] > -1e-9, "bottom edge on the anchor");
+        assert!(
+            l.bbox[3] <= 1e-9 && l.bbox[3] > -1e-9,
+            "bottom edge on the anchor"
+        );
     }
 
     #[test]

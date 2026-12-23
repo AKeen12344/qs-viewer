@@ -187,7 +187,9 @@ impl BusName {
     /// Whether `name` is one of the bus’s members, `Name[k]` (case-insensitive).
     pub fn has_member(&self, name: &str) -> bool {
         match parse_member(name) {
-            Some((base, k)) => base.eq_ignore_ascii_case(&self.base) && (self.lo..=self.hi).contains(&k),
+            Some((base, k)) => {
+                base.eq_ignore_ascii_case(&self.base) && (self.lo..=self.hi).contains(&k)
+            }
             None => false,
         }
     }
@@ -203,7 +205,11 @@ pub fn parse_bus(name: &str) -> Option<BusName> {
     if base.is_empty() {
         return None;
     }
-    Some(BusName { base: base.to_owned(), lo: a.min(b), hi: a.max(b) })
+    Some(BusName {
+        base: base.to_owned(),
+        lo: a.min(b),
+        hi: a.max(b),
+    })
 }
 
 /// Parses `Name[k]`.
@@ -249,7 +255,10 @@ struct Ctx {
 }
 
 impl Ctx {
-    const PAGE: Ctx = Ctx { xf: Affine::IDENTITY, tint: None };
+    const PAGE: Ctx = Ctx {
+        xf: Affine::IDENTITY,
+        tint: None,
+    };
 
     /// Symbol point → scene point (Y flipped).
     fn map(&self, p: Pt) -> Pt {
@@ -266,7 +275,10 @@ struct Pb<'a> {
 
 impl<'a> Pb<'a> {
     fn new(ctx: &'a Ctx) -> Self {
-        Pb { ctx, segs: Vec::new() }
+        Pb {
+            ctx,
+            segs: Vec::new(),
+        }
     }
     fn m(&mut self, p: Pt) {
         self.segs.push(Seg::M(self.ctx.map(p)));
@@ -275,7 +287,8 @@ impl<'a> Pb<'a> {
         self.segs.push(Seg::L(self.ctx.map(p)));
     }
     fn c(&mut self, a: Pt, b: Pt, p: Pt) {
-        self.segs.push(Seg::C(self.ctx.map(a), self.ctx.map(b), self.ctx.map(p)));
+        self.segs
+            .push(Seg::C(self.ctx.map(a), self.ctx.map(b), self.ctx.map(p)));
     }
     fn z(&mut self) {
         self.segs.push(Seg::Z);
@@ -306,10 +319,26 @@ fn circle_segs(c: Pt, r: f64) -> Vec<Seg> {
     let k = KAPPA * r;
     vec![
         Seg::M(Pt::new(c.x + r, c.y)),
-        Seg::C(Pt::new(c.x + r, c.y + k), Pt::new(c.x + k, c.y + r), Pt::new(c.x, c.y + r)),
-        Seg::C(Pt::new(c.x - k, c.y + r), Pt::new(c.x - r, c.y + k), Pt::new(c.x - r, c.y)),
-        Seg::C(Pt::new(c.x - r, c.y - k), Pt::new(c.x - k, c.y - r), Pt::new(c.x, c.y - r)),
-        Seg::C(Pt::new(c.x + k, c.y - r), Pt::new(c.x + r, c.y - k), Pt::new(c.x + r, c.y)),
+        Seg::C(
+            Pt::new(c.x + r, c.y + k),
+            Pt::new(c.x + k, c.y + r),
+            Pt::new(c.x, c.y + r),
+        ),
+        Seg::C(
+            Pt::new(c.x - k, c.y + r),
+            Pt::new(c.x - r, c.y + k),
+            Pt::new(c.x - r, c.y),
+        ),
+        Seg::C(
+            Pt::new(c.x - r, c.y - k),
+            Pt::new(c.x - k, c.y - r),
+            Pt::new(c.x, c.y - r),
+        ),
+        Seg::C(
+            Pt::new(c.x + k, c.y - r),
+            Pt::new(c.x + r, c.y - k),
+            Pt::new(c.x + r, c.y),
+        ),
         Seg::Z,
     ]
 }
@@ -357,7 +386,14 @@ impl BoxFrame {
         let u = Pt::from_angle(theta);
         let v = Pt::new(-u.y, u.x);
         let d = (p2 - p1) * 0.5;
-        BoxFrame { c: (p1 + p2) * 0.5, u, v, hu: d.dot(u), hv: d.dot(v), mirror: code & 8 != 0 }
+        BoxFrame {
+            c: (p1 + p2) * 0.5,
+            u,
+            v,
+            hu: d.dot(u),
+            hv: d.dot(v),
+            mirror: code & 8 != 0,
+        }
     }
 
     /// Frame coordinates → symbol coordinates (mirrored about the centre when
@@ -407,7 +443,11 @@ fn arc_cubics(
         let (dx, dy) = der(t);
         let (qx, qy) = at(t2);
         let (ex, ey) = der(t2);
-        pb.c(f(px + k * dx, py + k * dy), f(qx - k * ex, qy - k * ey), f(qx, qy));
+        pb.c(
+            f(px + k * dx, py + k * dy),
+            f(qx - k * ex, qy - k * ey),
+            f(qx, qy),
+        );
         t = t2;
     }
 }
@@ -442,7 +482,11 @@ fn hermite_cubics(
         let (ta, tb) = (t0 + i as f64 * dt, t0 + (i + 1) as f64 * dt);
         let ((px, py), (dx, dy)) = curve(ta);
         let ((qx, qy), (ex, ey)) = curve(tb);
-        pb.c(f(px + k * dx, py + k * dy), f(qx - k * ex, qy - k * ey), f(qx, qy));
+        pb.c(
+            f(px + k * dx, py + k * dy),
+            f(qx - k * ex, qy - k * ey),
+            f(qx, qy),
+        );
     }
 }
 
@@ -495,7 +539,11 @@ impl Strip {
         let (hu, hv) = (bf.half_u(), bf.half_v());
         // The loops run along the longer side; a square runs vertically.
         let along_u = hu > hv + 1e-9;
-        let (len, wid) = if along_u { (2.0 * hu, 2.0 * hv) } else { (2.0 * hv, 2.0 * hu) };
+        let (len, wid) = if along_u {
+            (2.0 * hu, 2.0 * hv)
+        } else {
+            (2.0 * hv, 2.0 * hu)
+        };
         // The order of the corners decides the side; the mirror bit reverses it
         // again (reference, “Coil”). The mirror therefore acts on the side only,
         // not as a reflection of the whole strip.
@@ -504,7 +552,13 @@ impl Strip {
             side = -side;
             bf.mirror = false;
         }
-        Strip { bf, along_u, len, wid, side }
+        Strip {
+            bf,
+            along_u,
+            len,
+            wid,
+            side,
+        }
     }
 
     /// Strip coordinates → symbol coordinates. Along the frame’s X axis the
@@ -543,16 +597,33 @@ impl<'t> Builder<'t> {
         if let Some(s) = &stroke {
             bbox = bbox.inflate(s.width * 0.5 + 0.5);
         }
-        self.prims.push(Prim::Path(PathPrim { segs, fill, stroke, bbox }));
+        self.prims.push(Prim::Path(PathPrim {
+            segs,
+            fill,
+            stroke,
+            bbox,
+        }));
     }
 
     fn solid(&self, width: f64, color: Rgba) -> Stroke {
-        Stroke { width, color, dash: Vec::new(), round: true, cosmetic: false }
+        Stroke {
+            width,
+            color,
+            dash: Vec::new(),
+            round: true,
+            cosmetic: false,
+        }
     }
 
     /// A line of the default width: the same thin line at every zoom level.
     fn hairline(&self, color: Rgba) -> Stroke {
-        Stroke { width: self.theme.cad_line_width, color, dash: Vec::new(), round: true, cosmetic: true }
+        Stroke {
+            width: self.theme.cad_line_width,
+            color,
+            dash: Vec::new(),
+            round: true,
+            cosmetic: true,
+        }
     }
 
     /// Width, and whether it is a pixel width, for a file line-width value.
@@ -569,7 +640,9 @@ impl<'t> Builder<'t> {
         let dash = dash_pattern(pen.kind, t);
         Stroke {
             width: t,
-            color: ctx.tint.unwrap_or_else(|| decode_line_color(pen.color, default)),
+            color: ctx
+                .tint
+                .unwrap_or_else(|| decode_line_color(pen.color, default)),
             round: dash.is_empty(),
             dash,
             cosmetic,
@@ -578,9 +651,11 @@ impl<'t> Builder<'t> {
 
     fn fill_of(&self, ctx: &Ctx, value: u32) -> FillKind {
         match decode_fill(value, self.theme) {
-            FillKind::Solid(c) => {
-                FillKind::Solid(if c == self.theme.background { c } else { ctx.tint.unwrap_or(c) })
-            }
+            FillKind::Solid(c) => FillKind::Solid(if c == self.theme.background {
+                c
+            } else {
+                ctx.tint.unwrap_or(c)
+            }),
             other => other,
         }
     }
@@ -610,9 +685,15 @@ impl<'t> Builder<'t> {
             2 => VAlign::Bottom,
             _ => VAlign::Center,
         };
-        let rot_steps = if st.ignore_rotation { 0 } else { (st.align >> 4) & 15 };
+        let rot_steps = if st.ignore_rotation {
+            0
+        } else {
+            (st.align >> 4) & 15
+        };
         // The direction the text reads in, after the placement transform.
-        let dir = ctx.xf.apply_vec(Pt::from_angle(rot_steps as f64 * FRAC_PI_4));
+        let dir = ctx
+            .xf
+            .apply_vec(Pt::from_angle(rot_steps as f64 * FRAC_PI_4));
         let k = dir.len();
         if k < 1e-9 {
             return None;
@@ -635,13 +716,23 @@ impl<'t> Builder<'t> {
 
         let mut bbox = Bounds::EMPTY;
         let [x0, y0, x1, y1] = block.bbox;
-        for p in [Pt::new(x0, y0), Pt::new(x1, y0), Pt::new(x1, y1), Pt::new(x0, y1)] {
+        for p in [
+            Pt::new(x0, y0),
+            Pt::new(x1, y0),
+            Pt::new(x1, y1),
+            Pt::new(x0, y1),
+        ] {
             bbox.include(xf.apply(p));
         }
         let color = ctx.tint.unwrap_or(st.color);
         let tight = bbox;
         let bbox = bbox.inflate(block.bar_width + 0.1 * block.em);
-        self.prims.push(Prim::Text(TextPrim { xf, block, color, bbox }));
+        self.prims.push(Prim::Text(TextPrim {
+            xf,
+            block,
+            color,
+            bbox,
+        }));
         Some(tight)
     }
 
@@ -659,7 +750,12 @@ impl<'t> Builder<'t> {
         }
         for c in &s.components {
             let xf = component_affine(c.pos, c.rotation);
-            for p in c.symbol.pins.iter().filter(|p| p.net.is_none() && !p.is_disabled()) {
+            for p in c
+                .symbol
+                .pins
+                .iter()
+                .filter(|p| p.net.is_none() && !p.is_disabled())
+            {
                 *conn.entry(key(xf.apply(p.pos.to_pt()))).or_default() += 1;
             }
         }
@@ -672,7 +768,11 @@ impl<'t> Builder<'t> {
         }
         for j in &s.junctions {
             let c = Pt::new(j.pos.x as f64, -(j.pos.y as f64));
-            self.emit_path(circle_segs(c, JUNCTION_RADIUS), Some(self.theme.junction), None);
+            self.emit_path(
+                circle_segs(c, JUNCTION_RADIUS),
+                Some(self.theme.junction),
+                None,
+            );
         }
         for w in &s.wires {
             self.wire(w);
@@ -682,7 +782,11 @@ impl<'t> Builder<'t> {
             self.graphic(g, &Ctx::PAGE);
         }
         for t in &s.texts {
-            let default = if t.is_comment() { self.theme.comment_text } else { self.theme.directive_text };
+            let default = if t.is_comment() {
+                self.theme.comment_text
+            } else {
+                self.theme.directive_text
+            };
             let st = TextStyle {
                 size: t.size,
                 align: t.align,
@@ -708,7 +812,11 @@ impl<'t> Builder<'t> {
         self.symbol(&c.symbol, &ctx, Some(conn));
         if c.stuffing == 2 {
             // Replaced by a jumper: a wire between the first two pins.
-            let mut pins = c.symbol.pins.iter().filter(|p| p.net.is_none() && !p.is_disabled());
+            let mut pins = c
+                .symbol
+                .pins
+                .iter()
+                .filter(|p| p.net.is_none() && !p.is_disabled());
             if let (Some(a), Some(b)) = (pins.next(), pins.next()) {
                 let plain = Ctx { tint: None, ..ctx };
                 let mut pb = Pb::new(&plain);
@@ -771,8 +879,14 @@ impl<'t> Builder<'t> {
                     // the pin’s lead, with a tiny cross at the pin’s end.
                     let k = UNCONNECTED_CROSS;
                     let mut segs = poly_segs(&pts, true);
-                    segs.extend(poly_segs(&[Pt::new(c.x - k, c.y - k), Pt::new(c.x + k, c.y + k)], false));
-                    segs.extend(poly_segs(&[Pt::new(c.x - k, c.y + k), Pt::new(c.x + k, c.y - k)], false));
+                    segs.extend(poly_segs(
+                        &[Pt::new(c.x - k, c.y - k), Pt::new(c.x + k, c.y + k)],
+                        false,
+                    ));
+                    segs.extend(poly_segs(
+                        &[Pt::new(c.x - k, c.y + k), Pt::new(c.x + k, c.y - k)],
+                        false,
+                    ));
                     let stroke = self.hairline(self.theme.unconnected);
                     self.emit_path(segs, Some(self.theme.unconnected_fill), Some(stroke));
                 }
@@ -865,7 +979,11 @@ impl<'t> Builder<'t> {
         let mut pb: Vec<Seg> = Vec::new();
         match kind {
             GroundKind::Signal => {
-                let tri = [flip(at - perp * 80.0), flip(at + perp * 80.0), flip(at + dir * 80.0)];
+                let tri = [
+                    flip(at - perp * 80.0),
+                    flip(at + perp * 80.0),
+                    flip(at + dir * 80.0),
+                ];
                 pb.extend(poly_segs(&tri, true));
             }
             GroundKind::Earth => {
@@ -892,16 +1010,26 @@ impl<'t> Builder<'t> {
             .filter_map(|w| parse_bus(&w.net).map(|b| (w.a, w.b, b)))
             .collect();
         let on_segment = |p: IPt, a: IPt, b: IPt| -> bool {
-            let (px, py, ax, ay, bx, by) =
-                (p.x as i64, p.y as i64, a.x as i64, a.y as i64, b.x as i64, b.y as i64);
+            let (px, py, ax, ay, bx, by) = (
+                p.x as i64, p.y as i64, a.x as i64, a.y as i64, b.x as i64, b.y as i64,
+            );
             let cross = (bx - ax) * (py - ay) - (by - ay) * (px - ax);
-            cross == 0 && px >= ax.min(bx) && px <= ax.max(bx) && py >= ay.min(by) && py <= ay.max(by)
+            cross == 0
+                && px >= ax.min(bx)
+                && px <= ax.max(bx)
+                && py >= ay.min(by)
+                && py <= ay.max(by)
         };
         for t in &s.taps {
             let ends = [t.a, t.b];
             let bus_at: Vec<Option<&BusName>> = ends
                 .iter()
-                .map(|&p| buses.iter().find(|(a, b, _)| on_segment(p, *a, *b)).map(|(_, _, n)| n))
+                .map(|&p| {
+                    buses
+                        .iter()
+                        .find(|(a, b, _)| on_segment(p, *a, *b))
+                        .map(|(_, _, n)| n)
+                })
                 .collect();
             let names_at = |p: IPt| -> Vec<&str> {
                 let mut v: Vec<&str> = s
@@ -910,7 +1038,12 @@ impl<'t> Builder<'t> {
                     .filter(|w| parse_bus(&w.net).is_none() && on_segment(p, w.a, w.b))
                     .map(|w| w.net.as_str())
                     .collect();
-                v.extend(s.nets.iter().filter(|n| n.pos == p).map(|n| n.name.as_str()));
+                v.extend(
+                    s.nets
+                        .iter()
+                        .filter(|n| n.pos == p)
+                        .map(|n| n.name.as_str()),
+                );
                 v
             };
 
@@ -942,7 +1075,11 @@ impl<'t> Builder<'t> {
             let normal = Pt::new(-dir.y, dir.x);
             match look {
                 Look::Ok | Look::Error => {
-                    let color = if matches!(look, Look::Ok) { self.theme.wire } else { self.theme.tap_error };
+                    let color = if matches!(look, Look::Ok) {
+                        self.theme.wire
+                    } else {
+                        self.theme.tap_error
+                    };
                     let hw = 0.3 * len;
                     let pts = [m, b + normal * hw, b - normal * hw];
                     let stroke = self.solid(1.0, color);
@@ -979,7 +1116,15 @@ impl<'t> Builder<'t> {
                     return;
                 }
                 let mut pb = Pb::new(ctx);
-                arc_cubics(&mut pb, &|x, y| bf.pt(x, y), (0.0, 0.0), (a, b), 0.0, TAU, true);
+                arc_cubics(
+                    &mut pb,
+                    &|x, y| bf.pt(x, y),
+                    (0.0, 0.0),
+                    (a, b),
+                    0.0,
+                    TAU,
+                    true,
+                );
                 pb.z();
                 let fill = match self.fill_of(ctx, e.fill) {
                     FillKind::Solid(c) => Some(c),
@@ -1005,8 +1150,16 @@ impl<'t> Builder<'t> {
             }
             Graphic::Coil(c) => {
                 let st = Strip::new(c.a, c.b, c.rotation);
-                let r = if st.wid > 1e-9 { st.len / st.wid } else { f64::INFINITY };
-                let n = if r.is_finite() { ((1.5 * r - 0.875).floor() as i64).max(1) as usize } else { 1 };
+                let r = if st.wid > 1e-9 {
+                    st.len / st.wid
+                } else {
+                    f64::INFINITY
+                };
+                let n = if r.is_finite() {
+                    ((1.5 * r - 0.875).floor() as i64).max(1) as usize
+                } else {
+                    1
+                };
                 let mut pb = Pb::new(ctx);
                 if st.wid > 1e-9 {
                     coil_path(&mut pb, &st, n);
@@ -1021,7 +1174,11 @@ impl<'t> Builder<'t> {
             Graphic::Zigzag(z) => {
                 let st = Strip::new(z.a, z.b, z.rotation);
                 let r = if st.wid > 1e-9 { st.len / st.wid } else { 0.0 };
-                let pairs = if st.wid > 1e-9 { ((0.75 * r + 1.0625).floor() as i64).max(2) as usize } else { 0 };
+                let pairs = if st.wid > 1e-9 {
+                    ((0.75 * r + 1.0625).floor() as i64).max(2) as usize
+                } else {
+                    0
+                };
                 let mut pb = Pb::new(ctx);
                 pb.m(st.pt(-st.len / 2.0, 0.0));
                 if pairs > 0 {
@@ -1043,7 +1200,15 @@ impl<'t> Builder<'t> {
         let is_block = r.flag == 1;
         let image = !is_block && matches!(decode_fill(r.fill, self.theme), FillKind::Image);
         // Images always sit in a frame turned a full 45° for odd codes.
-        let code = if image { if r.rotation & 1 == 1 { 1 } else { 0 } } else { r.rotation };
+        let code = if image {
+            if r.rotation & 1 == 1 {
+                1
+            } else {
+                0
+            }
+        } else {
+            r.rotation
+        };
         let bf = BoxFrame::new(r.a, r.b, code);
         let (a, b) = (bf.half_u(), bf.half_v());
 
@@ -1099,7 +1264,14 @@ impl<'t> Builder<'t> {
         // Image space (u right, v down, both 0–1) → scene.
         let at = |iu: f64, iv: f64| ctx.map(bf.pt(a * (2.0 * iu - 1.0), b * (1.0 - 2.0 * iv)));
         let (p00, p10, p01) = (at(0.0, 0.0), at(1.0, 0.0), at(0.0, 1.0));
-        let mut xf = Affine::new(p10.x - p00.x, p01.x - p00.x, p10.y - p00.y, p01.y - p00.y, p00.x, p00.y);
+        let mut xf = Affine::new(
+            p10.x - p00.x,
+            p01.x - p00.x,
+            p10.y - p00.y,
+            p01.y - p00.y,
+            p00.x,
+            p00.y,
+        );
 
         let mut hasher = DefaultHasher::new();
         bytes.hash(&mut hasher);
@@ -1120,7 +1292,11 @@ impl<'t> Builder<'t> {
                         return false;
                     }
                 };
-                let decoded = if flipped { image::imageops::flip_horizontal(&decoded) } else { decoded };
+                let decoded = if flipped {
+                    image::imageops::flip_horizontal(&decoded)
+                } else {
+                    decoded
+                };
                 let (width, height) = decoded.dimensions();
                 let mut png = Vec::new();
                 if image::DynamicImage::ImageRgba8(decoded.clone())
@@ -1130,7 +1306,12 @@ impl<'t> Builder<'t> {
                     self.warn("could not re-encode an embedded image");
                     return false;
                 }
-                self.images.push(SceneImage { width, height, rgba: decoded.into_raw(), png });
+                self.images.push(SceneImage {
+                    width,
+                    height,
+                    rgba: decoded.into_raw(),
+                    png,
+                });
                 let i = self.images.len() - 1;
                 self.image_keys.insert(key, i);
                 i
@@ -1140,7 +1321,11 @@ impl<'t> Builder<'t> {
         for (u, v) in [(0.0, 0.0), (1.0, 0.0), (1.0, 1.0), (0.0, 1.0)] {
             bbox.include(xf.apply(Pt::new(u, v)));
         }
-        self.prims.push(Prim::Image(ImagePrim { xf, image: index, bbox }));
+        self.prims.push(Prim::Image(ImagePrim {
+            xf,
+            image: index,
+            bbox,
+        }));
         true
     }
 
@@ -1205,7 +1390,15 @@ impl<'t> Builder<'t> {
         let (ts, te) = (param(phi_s), param(phi_e));
         let dt = (te - ts).rem_euclid(TAU);
         let mut pb = Pb::new(ctx);
-        arc_cubics(&mut pb, &|x, y| bf.pt(x, y), (0.0, 0.0), (ra, rb), ts, ts + dt, true);
+        arc_cubics(
+            &mut pb,
+            &|x, y| bf.pt(x, y),
+            (0.0, 0.0),
+            (ra, rb),
+            ts,
+            ts + dt,
+            true,
+        );
         let s = self.pen_stroke(ctx, &a.pen, self.theme.symbol);
         self.emit_path(pb.segs, None, Some(s));
     }
@@ -1278,12 +1471,25 @@ mod tests {
 »
 ";
         let s = build(src);
-        let Prim::Path(line) = &s.prims[0] else { panic!() };
+        let Prim::Path(line) = &s.prims[0] else {
+            panic!()
+        };
         let Seg::M(p) = line.segs[0] else { panic!() };
-        assert!((p.x - 1000.0).abs() < 1e-9 && (p.y + 1000.0).abs() < 1e-9, "{p:?}");
+        assert!(
+            (p.x - 1000.0).abs() < 1e-9 && (p.y + 1000.0).abs() < 1e-9,
+            "{p:?}"
+        );
         // the text, stored rotated 270° and turned 90° by the component, reads horizontally
-        let t = s.prims.iter().find_map(|p| if let Prim::Text(t) = p { Some(t) } else { None }).unwrap();
-        assert!((t.xf.m11 - 1.0).abs() < 1e-9 && t.xf.m21.abs() < 1e-9, "{:?}", t.xf);
+        let t = s
+            .prims
+            .iter()
+            .find_map(|p| if let Prim::Text(t) = p { Some(t) } else { None })
+            .unwrap();
+        assert!(
+            (t.xf.m11 - 1.0).abs() < 1e-9 && t.xf.m21.abs() < 1e-9,
+            "{:?}",
+            t.xf
+        );
         // two unconnected pins -> two boxes
         assert_eq!(unconnected_marks(&s), 2);
     }
@@ -1320,7 +1526,8 @@ mod tests {
 
     #[test]
     fn unconnected_marker_is_a_small_box_with_a_cross() {
-        let s = build("«schematic
+        let s = build(
+            "«schematic
   «component (0,0) 0 0
     «symbol R
       «type: R»
@@ -1328,12 +1535,21 @@ mod tests {
     »
   »
 »
-");
-        let Prim::Path(m) = s.prims.iter().find(|p| matches!(p, Prim::Path(_))).unwrap() else { panic!() };
+",
+        );
+        let Prim::Path(m) = s.prims.iter().find(|p| matches!(p, Prim::Path(_))).unwrap() else {
+            panic!()
+        };
         // about 20 units across, centred on the pin (scene y points down), as in QSpice
         let b = m.bbox;
-        assert!((b.x1 - b.x0 - 20.0).abs() < 4.0 && (b.y1 - b.y0 - 20.0).abs() < 4.0, "{b:?}");
-        assert!(((b.x0 + b.x1) / 2.0).abs() < 1e-6 && ((b.y0 + b.y1) / 2.0 + 200.0).abs() < 1e-6, "{b:?}");
+        assert!(
+            (b.x1 - b.x0 - 20.0).abs() < 4.0 && (b.y1 - b.y0 - 20.0).abs() < 4.0,
+            "{b:?}"
+        );
+        assert!(
+            ((b.x0 + b.x1) / 2.0).abs() < 1e-6 && ((b.y0 + b.y1) / 2.0 + 200.0).abs() < 1e-6,
+            "{b:?}"
+        );
         // the box (closed) and the two strokes of the cross
         assert_eq!(m.segs.iter().filter(|g| matches!(g, Seg::M(_))).count(), 3);
         assert!(m.segs.iter().any(|g| matches!(g, Seg::Z)));
@@ -1351,7 +1567,11 @@ mod tests {
 »
 ";
         let s = build(src);
-        let t = s.prims.iter().find_map(|p| if let Prim::Text(t) = p { Some(t) } else { None }).unwrap();
+        let t = s
+            .prims
+            .iter()
+            .find_map(|p| if let Prim::Text(t) = p { Some(t) } else { None })
+            .unwrap();
         // anchor mirrored to x = -100, text still reads left to right
         assert!((t.xf.tx + 100.0).abs() < 1e-9);
         assert!(t.xf.m11 > 0.99);
@@ -1362,11 +1582,26 @@ mod tests {
         // Written zigzag first, but graphics are drawn in the format's fixed
         // record order (coil before zigzag), so look the shapes up by kind.
         let s = build("«schematic\n  «zigzag (-80,180) (80,-180) 0 0 0 0x1000000 -1 -1»\n  «coil (0,0) (700,-100) 0 0 0 0x1000000 -1 -1»\n»\n");
-        let paths: Vec<&PathPrim> =
-            s.prims.iter().filter_map(|p| if let Prim::Path(pp) = p { Some(pp) } else { None }).collect();
+        let paths: Vec<&PathPrim> = s
+            .prims
+            .iter()
+            .filter_map(|p| {
+                if let Prim::Path(pp) = p {
+                    Some(pp)
+                } else {
+                    None
+                }
+            })
+            .collect();
         assert_eq!(paths.len(), 2);
-        let coil = paths.iter().find(|p| p.segs.iter().any(|g| matches!(g, Seg::C(..)))).unwrap();
-        let zig = paths.iter().find(|p| p.segs.iter().all(|g| !matches!(g, Seg::C(..)))).unwrap();
+        let coil = paths
+            .iter()
+            .find(|p| p.segs.iter().any(|g| matches!(g, Seg::C(..))))
+            .unwrap();
+        let zig = paths
+            .iter()
+            .find(|p| p.segs.iter().all(|g| !matches!(g, Seg::C(..))))
+            .unwrap();
         // zigzag: r = 2.25 -> p = 2 pairs -> 2p + 1 = 5 segments (M + 5 L)
         assert_eq!(zig.segs.len(), 6);
         // coil: r = 7 -> floor(1.5*7 - 0.875) = 9 loops, i.e. 9 loops and 10
@@ -1377,7 +1612,9 @@ mod tests {
 
     /// Vertices (segment end points) of the first path in `s`.
     fn vertices(s: &Scene) -> Vec<Pt> {
-        let Some(Prim::Path(p)) = s.prims.iter().find(|p| matches!(p, Prim::Path(_))) else { panic!() };
+        let Some(Prim::Path(p)) = s.prims.iter().find(|p| matches!(p, Prim::Path(_))) else {
+            panic!()
+        };
         p.segs
             .iter()
             .filter_map(|g| match g {
@@ -1394,7 +1631,10 @@ mod tests {
         let v = vertices(&s);
         let (first, last) = (v[0], *v.last().unwrap());
         // it leaves and arrives in the middle of the short ends ...
-        assert!(first.x.abs() < 1e-9 && last.x.abs() < 1e-9, "{first:?} {last:?}");
+        assert!(
+            first.x.abs() < 1e-9 && last.x.abs() < 1e-9,
+            "{first:?} {last:?}"
+        );
         assert!((first.y.abs() - 180.0).abs() < 1e-9 && (last.y.abs() - 180.0).abs() < 1e-9);
         assert!(first.y * last.y < 0.0);
         // ... fills the whole width, with three bulges on the right (the
@@ -1405,14 +1645,26 @@ mod tests {
         assert_eq!(v.iter().filter(|p| near(p.x, -80.0)).count(), 2);
         // the loops are where the pen runs back against the overall direction
         let dir = (last.y - first.y).signum();
-        let reversals = v.windows(2).filter(|w| (w[1].y - w[0].y) * dir < 0.0).count();
+        let reversals = v
+            .windows(2)
+            .filter(|w| (w[1].y - w[0].y) * dir < 0.0)
+            .count();
         assert!(reversals > 0, "no loops");
         // the loops sit on the left, at 1/5 and 4/5 of the way along: ±56
-        let mut loop_ys: Vec<f64> = v.iter().filter(|p| near(p.x, -80.0)).map(|p| p.y.abs()).collect();
+        let mut loop_ys: Vec<f64> = v
+            .iter()
+            .filter(|p| near(p.x, -80.0))
+            .map(|p| p.y.abs())
+            .collect();
         loop_ys.sort_by(f64::total_cmp);
-        assert!(loop_ys.iter().all(|y| (y - 56.0).abs() < 1.0), "{loop_ys:?}");
+        assert!(
+            loop_ys.iter().all(|y| (y - 56.0).abs() < 1.0),
+            "{loop_ys:?}"
+        );
         // symmetric under turning it upside down
-        let (min_y, max_y) = v.iter().fold((f64::MAX, f64::MIN), |(lo, hi), p| (lo.min(p.y), hi.max(p.y)));
+        let (min_y, max_y) = v.iter().fold((f64::MAX, f64::MIN), |(lo, hi), p| {
+            (lo.min(p.y), hi.max(p.y))
+        });
         assert!(near(min_y, -max_y));
     }
 
@@ -1435,7 +1687,9 @@ mod tests {
         let s = build("«schematic\n  «coil (-180,80) (180,-80) 0 0 0 0x1000000 -1 -1»\n»\n");
         let v = vertices(&s);
         assert!((v[0].x.abs() - 180.0).abs() < 1e-9 && v[0].y.abs() < 1e-9);
-        assert!(v.iter().all(|p| p.y.abs() <= 80.0 + 1e-6 && p.x.abs() <= 180.0 + 1e-6));
+        assert!(v
+            .iter()
+            .all(|p| p.y.abs() <= 80.0 + 1e-6 && p.x.abs() <= 180.0 + 1e-6));
     }
 
     #[test]
@@ -1464,7 +1718,13 @@ mod tests {
         let fills: Vec<_> = s
             .prims
             .iter()
-            .filter_map(|p| if let Prim::Path(pp) = p { pp.fill.map(|f| (f, pp.segs.len())) } else { None })
+            .filter_map(|p| {
+                if let Prim::Path(pp) = p {
+                    pp.fill.map(|f| (f, pp.segs.len()))
+                } else {
+                    None
+                }
+            })
             .collect();
         assert_eq!(fills.len(), 3, "{fills:?}");
         assert_eq!(fills[0], (theme.wire, 4));
@@ -1476,7 +1736,9 @@ mod tests {
     fn ground_path(name: &str) -> PathPrim {
         let s = build(&format!("«schematic\n  «net (0,0) 1 13 0 \"{name}\"»\n»\n"));
         assert_eq!(s.prims.len(), 1, "{name}");
-        let Prim::Path(p) = &s.prims[0] else { panic!("{name} is not a path") };
+        let Prim::Path(p) = &s.prims[0] else {
+            panic!("{name} is not a path")
+        };
         p.clone()
     }
 
@@ -1509,7 +1771,10 @@ mod tests {
         let v = points(&ground_path("GND"));
         assert_eq!(v.len(), 3);
         let apex = v.iter().max_by(|a, b| a.y.total_cmp(&b.y)).unwrap();
-        assert!(apex.x.abs() < 1e-9 && (apex.y - 80.0).abs() < 1e-9, "{apex:?}");
+        assert!(
+            apex.x.abs() < 1e-9 && (apex.y - 80.0).abs() < 1e-9,
+            "{apex:?}"
+        );
         let mut top: Vec<&Pt> = v.iter().filter(|p| p.y.abs() < 1e-9).collect();
         top.sort_by(|a, b| a.x.total_cmp(&b.x));
         assert_eq!((top[0].x, top[1].x), (-80.0, 80.0));
@@ -1537,7 +1802,10 @@ mod tests {
         for (i, x) in [-50.0, 0.0, 50.0].iter().enumerate() {
             let (a, b) = (v[2 + 2 * i], v[3 + 2 * i]);
             assert!((a.x - x).abs() < 1e-9 && a.y.abs() < 1e-9, "{a:?}");
-            assert!((b.x - (x - 30.0)).abs() < 1e-9 && (b.y - 50.0).abs() < 1e-9, "{b:?}");
+            assert!(
+                (b.x - (x - 30.0)).abs() < 1e-9 && (b.y - 50.0).abs() < 1e-9,
+                "{b:?}"
+            );
         }
     }
 
@@ -1547,24 +1815,40 @@ mod tests {
         let s = build("«schematic\n  «net (0,0) 1 7 0 \"EARTH\"»\n»\n");
         let Prim::Path(p) = &s.prims[0] else { panic!() };
         let v = points(p);
-        assert!(v.iter().all(|q| q.x >= -1e-9) && v.iter().any(|q| q.x > 59.0), "{v:?}");
+        assert!(
+            v.iter().all(|q| q.x >= -1e-9) && v.iter().any(|q| q.x > 59.0),
+            "{v:?}"
+        );
     }
 
     #[test]
     fn default_width_lines_are_cosmetic_and_explicit_widths_scale() {
-        let s = build("«schematic
+        let s = build(
+            "«schematic
   «line (0,0) (100,0) 0 0 0x1000000 -1 -1»
   «line (0,50) (100,50) 2 0 0x1000000 -1 -1»
   «wire (0,100) (100,100) \"N\"»
 »
-");
+",
+        );
         let strokes: Vec<&Stroke> = s
             .prims
             .iter()
-            .filter_map(|p| if let Prim::Path(pp) = p { pp.stroke.as_ref() } else { None })
+            .filter_map(|p| {
+                if let Prim::Path(pp) = p {
+                    pp.stroke.as_ref()
+                } else {
+                    None
+                }
+            })
             .collect();
         assert_eq!(strokes.len(), 3);
-        let by_width = |w: f64| strokes.iter().filter(move |s| (s.width - w).abs() < 1e-9).collect::<Vec<_>>();
+        let by_width = |w: f64| {
+            strokes
+                .iter()
+                .filter(move |s| (s.width - w).abs() < 1e-9)
+                .collect::<Vec<_>>()
+        };
         // width 0 and plain wires: 1.5 pixels, whatever the zoom
         let hair = by_width(1.5);
         assert_eq!(hair.len(), 2);
@@ -1590,7 +1874,10 @@ mod tests {
     fn grounds_ports_and_overbars() {
         let s = build("«schematic\n  «net (0,0) 1 13 0 \"gnd\"»\n  «net (0,0) 1 7 1 \"¬Q\"»\n»\n");
         assert!(matches!(&s.prims[0], Prim::Path(_)));
-        let has_text = s.prims.iter().any(|p| matches!(p, Prim::Text(t) if !t.block.bars.is_empty()));
+        let has_text = s
+            .prims
+            .iter()
+            .any(|p| matches!(p, Prim::Text(t) if !t.block.bars.is_empty()));
         assert!(has_text);
         // port: text + box
         assert_eq!(s.prims.len(), 3);
@@ -1606,7 +1893,11 @@ mod tests {
 »
 ";
         let s = build(src);
-        let lines = s.prims.iter().filter(|p| matches!(p, Prim::Path(pp) if pp.segs.len() == 2)).count();
+        let lines = s
+            .prims
+            .iter()
+            .filter(|p| matches!(p, Prim::Path(pp) if pp.segs.len() == 2))
+            .count();
         assert_eq!(lines, 1);
     }
 }

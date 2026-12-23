@@ -59,7 +59,13 @@ fn view(host: &Host) -> Element<'_, Msg> {
     // … or, for a host with its own toolbar, only the drawing surface:
     // let viewer_ui = host.viewer.canvas().map(Msg::Viewer);
 
-    row![container(side).height(Length::Fill).style(container::bordered_box), viewer_ui].into()
+    row![
+        container(side)
+            .height(Length::Fill)
+            .style(container::bordered_box),
+        viewer_ui
+    ]
+    .into()
 }
 
 fn subscription(_: &Host) -> Subscription<Msg> {
@@ -72,7 +78,13 @@ fn main() -> iced::Result {
         || {
             let mut viewer = Viewer::new();
             let _ = viewer.load_bytes("appendix_a.qsch", APPENDIX_A);
-            (Host { viewer, notes: String::new() }, Task::none())
+            (
+                Host {
+                    viewer,
+                    notes: String::new(),
+                },
+                Task::none(),
+            )
         },
         update,
         view,

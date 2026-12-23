@@ -39,12 +39,19 @@ struct Args {
 }
 
 fn parse_args() -> Result<Option<Args>, String> {
-    let mut a = Args { input: None, export: None, dpi: None, transparent: false };
+    let mut a = Args {
+        input: None,
+        export: None,
+        dpi: None,
+        transparent: false,
+    };
     let mut it = std::env::args().skip(1);
     while let Some(arg) = it.next() {
         match arg.as_str() {
             "-h" | "--help" => return Ok(None),
-            "-e" | "--export" => a.export = Some(it.next().ok_or("--export needs a file name")?.into()),
+            "-e" | "--export" => {
+                a.export = Some(it.next().ok_or("--export needs a file name")?.into())
+            }
             "--dpi" => {
                 let v = it.next().ok_or("--dpi needs a number")?;
                 a.dpi = Some(v.parse().map_err(|_| format!("not a number: {v}"))?);
@@ -70,20 +77,28 @@ fn export(args: &Args) -> Result<(), String> {
     for w in &scene.warnings {
         eprintln!("warning: {w}");
     }
-    let mut opts = ExportOptions { transparent: args.transparent, ..ExportOptions::default() };
+    let mut opts = ExportOptions {
+        transparent: args.transparent,
+        ..ExportOptions::default()
+    };
     if let Some(d) = args.dpi {
         if !(d > 0.0 && d.is_finite()) {
             return Err("--dpi must be a positive number".into());
         }
         opts.dpi = d;
     }
-    let ext = out.extension().map(|e| e.to_string_lossy().to_ascii_lowercase()).unwrap_or_default();
+    let ext = out
+        .extension()
+        .map(|e| e.to_string_lossy().to_ascii_lowercase())
+        .unwrap_or_default();
     let data: Vec<u8> = match ext.as_str() {
         "svg" => qs_viewer::svg::to_svg(&scene, &opts).into_bytes(),
         #[cfg(feature = "png")]
         "png" => qs_viewer::raster::to_png(&scene, &opts).map_err(|e| e.to_string())?,
         #[cfg(not(feature = "png"))]
-        "png" => return Err("this build has no PNG support (rebuild with the `png` feature)".into()),
+        "png" => {
+            return Err("this build has no PNG support (rebuild with the `png` feature)".into())
+        }
         _ => return Err("the output file must end in .svg or .png".into()),
     };
     std::fs::write(out, data).map_err(|e| format!("{}: {e}", out.display()))?;

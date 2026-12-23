@@ -30,7 +30,10 @@ impl fmt::Display for ParseError {
         match self {
             ParseError::Empty => write!(f, "the file is empty"),
             ParseError::NoRecords => {
-                write!(f, "no QSpice records found (is this a .qsch or .qsym file?)")
+                write!(
+                    f,
+                    "no QSpice records found (is this a .qsch or .qsym file?)"
+                )
             }
         }
     }
@@ -110,7 +113,11 @@ fn split_keyword(inner: &[u8]) -> (&[u8], &[u8]) {
     for kw in KEYWORDS {
         let k = kw.as_bytes();
         if inner.starts_with(k) && (inner.len() == k.len() || inner[k.len()] == b' ') {
-            let rest = if inner.len() > k.len() { &inner[k.len() + 1..] } else { &[][..] };
+            let rest = if inner.len() > k.len() {
+                &inner[k.len() + 1..]
+            } else {
+                &[][..]
+            };
             return (&inner[..k.len()], rest);
         }
     }
@@ -155,13 +162,24 @@ fn build_tree<'a>(data: &'a [u8], warnings: &mut Vec<String>) -> Vec<Node<'a>> {
             continue;
         }
         if line[0] != OPEN {
-            warnings.push(format!("line {line_no}: expected a record starting with «, skipped"));
+            warnings.push(format!(
+                "line {line_no}: expected a record starting with «, skipped"
+            ));
             continue;
         }
         let leaf = line.len() >= 2 && line[line.len() - 1] == CLOSE;
-        let inner = if leaf { &line[1..line.len() - 1] } else { &line[1..] };
+        let inner = if leaf {
+            &line[1..line.len() - 1]
+        } else {
+            &line[1..]
+        };
         let (kw, rest) = split_keyword(inner);
-        let node = Node { kw, rest, line: line_no, children: Vec::new() };
+        let node = Node {
+            kw,
+            rest,
+            line: line_no,
+            children: Vec::new(),
+        };
         if leaf {
             attach(&mut roots, &mut stack, node);
         } else {
@@ -169,7 +187,10 @@ fn build_tree<'a>(data: &'a [u8], warnings: &mut Vec<String>) -> Vec<Node<'a>> {
         }
     }
     if !stack.is_empty() {
-        warnings.push(format!("{} container(s) were not closed at the end of the file", stack.len()));
+        warnings.push(format!(
+            "{} container(s) were not closed at the end of the file",
+            stack.len()
+        ));
         while let Some(done) = stack.pop() {
             attach(&mut roots, &mut stack, done);
         }
@@ -300,7 +321,10 @@ fn parse_point(tok: &[u8]) -> Option<IPt> {
     let s = std::str::from_utf8(tok).ok()?;
     let inner = s.strip_prefix('(')?.strip_suffix(')')?;
     let (x, y) = inner.split_once(',')?;
-    Some(IPt::new(parse_int(x.trim().as_bytes())?, parse_int(y.trim().as_bytes())?))
+    Some(IPt::new(
+        parse_int(x.trim().as_bytes())?,
+        parse_int(y.trim().as_bytes())?,
+    ))
 }
 
 fn hex_to_bytes(hex: &[u8]) -> Option<Vec<u8>> {
@@ -315,7 +339,9 @@ fn hex_to_bytes(hex: &[u8]) -> Option<Vec<u8>> {
             _ => None,
         }
     }
-    hex.chunks_exact(2).map(|p| Some(nib(p[0])? << 4 | nib(p[1])?)).collect()
+    hex.chunks_exact(2)
+        .map(|p| Some(nib(p[0])? << 4 | nib(p[1])?))
+        .collect()
 }
 
 // ---------------------------------------------------------------------------
@@ -387,12 +413,24 @@ impl Conv {
             Some(hex) => match hex_to_bytes(hex) {
                 Some(b) if !b.is_empty() => Some(b),
                 _ => {
-                    self.warnings.push(format!("line {}: rect image data is not valid hex, ignored", n.line));
+                    self.warnings.push(format!(
+                        "line {}: rect image data is not valid hex, ignored",
+                        n.line
+                    ));
                     None
                 }
             },
         };
-        Some(Graphic::Rect(Rect { a, b, rotation, pen, fill, links: Links { lookup, pin }, flag, image }))
+        Some(Graphic::Rect(Rect {
+            a,
+            b,
+            rotation,
+            pen,
+            fill,
+            links: Links { lookup, pin },
+            flag,
+            image,
+        }))
     }
 
     fn ellipse(&mut self, n: &Node) -> Option<Graphic> {
@@ -403,7 +441,14 @@ impl Conv {
         let pen = self.pen(n, &mut f)?;
         let fill = need!(self, n, f.color(), "fill color");
         let links = self.links(n, &mut f)?;
-        Some(Graphic::Ellipse(Ellipse { a, b, rotation, pen, fill, links }))
+        Some(Graphic::Ellipse(Ellipse {
+            a,
+            b,
+            rotation,
+            pen,
+            fill,
+            links,
+        }))
     }
 
     fn arc3p(&mut self, n: &Node) -> Option<Graphic> {
@@ -413,7 +458,13 @@ impl Conv {
         let center = need!(self, n, f.point(), "center");
         let pen = self.pen(n, &mut f)?;
         let links = self.links(n, &mut f)?;
-        Some(Graphic::Arc3p(Arc3p { a, b, center, pen, links }))
+        Some(Graphic::Arc3p(Arc3p {
+            a,
+            b,
+            center,
+            pen,
+            links,
+        }))
     }
 
     fn arc(&mut self, n: &Node) -> Option<Graphic> {
@@ -425,7 +476,15 @@ impl Conv {
         let rotation = need!(self, n, f.int(), "rotation") as u8 & 15;
         let pen = self.pen(n, &mut f)?;
         let links = self.links(n, &mut f)?;
-        Some(Graphic::Arc(Arc { a, b, start, end, rotation, pen, links }))
+        Some(Graphic::Arc(Arc {
+            a,
+            b,
+            start,
+            end,
+            rotation,
+            pen,
+            links,
+        }))
     }
 
     fn triangle(&mut self, n: &Node) -> Option<Graphic> {
@@ -436,7 +495,12 @@ impl Conv {
         let pen = self.pen(n, &mut f)?;
         let fill = need!(self, n, f.color(), "fill color");
         let links = self.links(n, &mut f)?;
-        Some(Graphic::Triangle(Triangle { p: [p0, p1, p2], pen, fill, links }))
+        Some(Graphic::Triangle(Triangle {
+            p: [p0, p1, p2],
+            pen,
+            fill,
+            links,
+        }))
     }
 
     fn coil_or_zigzag(&mut self, n: &Node, zig: bool) -> Option<Graphic> {
@@ -447,9 +511,21 @@ impl Conv {
         let pen = self.pen(n, &mut f)?;
         let links = self.links(n, &mut f)?;
         Some(if zig {
-            Graphic::Zigzag(Zigzag { a, b, rotation, pen, links })
+            Graphic::Zigzag(Zigzag {
+                a,
+                b,
+                rotation,
+                pen,
+                links,
+            })
         } else {
-            Graphic::Coil(Coil { a, b, rotation, pen, links })
+            Graphic::Coil(Coil {
+                a,
+                b,
+                rotation,
+                pen,
+                links,
+            })
         })
     }
 
@@ -464,7 +540,15 @@ impl Conv {
         let raw = need!(self, n, f.string(), "text");
         // A record is one line, so line breaks are stored as backslash + n.
         let text = raw.replace("\\n", "\n");
-        Some(Text { pos, size, align, flags, color, links, text })
+        Some(Text {
+            pos,
+            size,
+            align,
+            flags,
+            color,
+            links,
+            text,
+        })
     }
 
     fn pin(&mut self, n: &Node) -> Option<Pin> {
@@ -477,7 +561,17 @@ impl Conv {
         let color = need!(self, n, f.color(), "color");
         let lookup = need!(self, n, f.int(), "lookup index");
         let (label, net) = f.two_strings().unwrap_or_default();
-        Some(Pin { pos, label_offset, size, align, info, color, lookup, label, net })
+        Some(Pin {
+            pos,
+            label_offset,
+            size,
+            align,
+            info,
+            color,
+            lookup,
+            label,
+            net,
+        })
     }
 
     fn net(&mut self, n: &Node) -> Option<Net> {
@@ -487,7 +581,14 @@ impl Conv {
         let align = need!(self, n, f.int(), "alignment");
         let kind = need!(self, n, f.int(), "kind");
         let (name, description) = need!(self, n, f.two_strings(), "name");
-        Some(Net { pos, size, align, kind, name, description })
+        Some(Net {
+            pos,
+            size,
+            align,
+            kind,
+            name,
+            description,
+        })
     }
 
     fn wire(&mut self, n: &Node) -> Option<Wire> {
@@ -507,7 +608,9 @@ impl Conv {
 
     fn junction(&mut self, n: &Node) -> Option<Junction> {
         let mut f = Fields::new(n.rest);
-        Some(Junction { pos: need!(self, n, f.point(), "position") })
+        Some(Junction {
+            pos: need!(self, n, f.point(), "position"),
+        })
     }
 
     fn symbol(&mut self, n: &Node) -> Symbol {
@@ -566,7 +669,12 @@ impl Conv {
                 return None;
             }
         };
-        Some(Component { pos, rotation, stuffing, symbol })
+        Some(Component {
+            pos,
+            rotation,
+            stuffing,
+            symbol,
+        })
     }
 
     fn schematic(&mut self, children: &[Node]) -> Schematic {
@@ -598,9 +706,13 @@ impl Conv {
     fn misplaced(&mut self, n: &Node, whither: &str) {
         let kw = String::from_utf8_lossy(n.kw);
         if KEYWORDS.iter().any(|k| k.as_bytes() == n.kw) {
-            self.warnings.push(format!("line {}: «{kw}» is not expected inside {whither}, left out", n.line));
+            self.warnings.push(format!(
+                "line {}: «{kw}» is not expected inside {whither}, left out",
+                n.line
+            ));
         } else {
-            self.warnings.push(format!("line {}: unknown record «{kw}», left out", n.line));
+            self.warnings
+                .push(format!("line {}: unknown record «{kw}», left out", n.line));
         }
     }
 }
@@ -615,14 +727,20 @@ pub fn parse(bytes: &[u8]) -> Result<Document, ParseError> {
         return Err(ParseError::Empty);
     }
     let had_header = bytes.starts_with(&HEADER);
-    let data = if had_header { &bytes[HEADER.len()..] } else { bytes };
+    let data = if had_header {
+        &bytes[HEADER.len()..]
+    } else {
+        bytes
+    };
 
     let mut warnings = Vec::new();
     let roots = build_tree(data, &mut warnings);
     if roots.is_empty() {
         return Err(ParseError::NoRecords);
     }
-    let mut conv = Conv { warnings: Vec::new() };
+    let mut conv = Conv {
+        warnings: Vec::new(),
+    };
 
     let root = if roots.len() == 1 && roots[0].kw == b"schematic" {
         Root::Schematic(conv.schematic(&roots[0].children))
@@ -633,7 +751,11 @@ pub fn parse(bytes: &[u8]) -> Result<Document, ParseError> {
         Root::Schematic(conv.schematic(&roots))
     };
     warnings.extend(conv.warnings);
-    Ok(Document { root, had_header, warnings })
+    Ok(Document {
+        root,
+        had_header,
+        warnings,
+    })
 }
 
 #[cfg(test)]
@@ -680,7 +802,9 @@ mod tests {
         let doc = parse(&qbytes(&src, true)).unwrap();
         assert!(doc.had_header);
         assert!(doc.warnings.is_empty(), "{:?}", doc.warnings);
-        let Root::Schematic(s) = doc.root else { panic!() };
+        let Root::Schematic(s) = doc.root else {
+            panic!()
+        };
         assert_eq!(s.components.len(), 1);
         let c = &s.components[0];
         assert_eq!(c.pos, IPt::new(-1000, 1000));
@@ -712,7 +836,9 @@ mod tests {
         b.extend_from_slice("\u{feff}Ω ¬Q\\nline2".as_bytes());
         b.extend_from_slice(&qbytes("\"»\n»\n", false));
         let doc = parse(&b).unwrap();
-        let Root::Schematic(s) = doc.root else { panic!() };
+        let Root::Schematic(s) = doc.root else {
+            panic!()
+        };
         assert_eq!(s.texts[0].text, "1µF");
         assert_eq!(s.texts[1].text, "Ω ¬Q\nline2");
     }
@@ -725,7 +851,9 @@ mod tests {
 »
 ";
         let doc = parse(&qbytes(src, true)).unwrap();
-        let Root::Schematic(s) = doc.root else { panic!() };
+        let Root::Schematic(s) = doc.root else {
+            panic!()
+        };
         assert_eq!(s.nets[0].name, "Vout");
         assert_eq!(s.nets[0].description.as_deref(), Some("output node"));
         assert_eq!(s.nets[1].description, None);
@@ -741,7 +869,9 @@ mod tests {
     fn bad_records_become_warnings() {
         let src = "«schematic\n  «wire (0,0)»\n  «bogus 1 2»\n  «pin (0,0) (0,0) 1 0 0 0x0 -1 \"A\"»\n  «junction (5,5)»\n»\n";
         let doc = parse(&qbytes(src, true)).unwrap();
-        let Root::Schematic(s) = doc.root else { panic!() };
+        let Root::Schematic(s) = doc.root else {
+            panic!()
+        };
         assert_eq!(s.junctions.len(), 1);
         assert_eq!(doc.warnings.len(), 3, "{:#?}", doc.warnings);
     }
@@ -756,7 +886,9 @@ mod tests {
     fn crlf_and_blank_lines() {
         let src = "«schematic\r\n\r\n  «junction (1,2)»\r\n»\r\n\r\n";
         let doc = parse(&qbytes(src, true)).unwrap();
-        let Root::Schematic(s) = doc.root else { panic!() };
+        let Root::Schematic(s) = doc.root else {
+            panic!()
+        };
         assert_eq!(s.junctions[0].pos, IPt::new(1, 2));
     }
 }

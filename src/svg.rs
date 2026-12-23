@@ -34,7 +34,12 @@ pub struct ExportOptions {
 
 impl Default for ExportOptions {
     fn default() -> Self {
-        ExportOptions { margin: 100.0, dpi: 300.0, transparent: false, min_stroke_px: 1.0 }
+        ExportOptions {
+            margin: 100.0,
+            dpi: 300.0,
+            transparent: false,
+            min_stroke_px: 1.0,
+        }
     }
 }
 
@@ -62,7 +67,10 @@ impl ExportOptions {
     pub fn pixel_size(&self, scene: &Scene) -> (u32, u32) {
         let a = self.padded(scene);
         let s = self.scale();
-        (((a.width() * s).ceil() as u32).max(1), ((a.height() * s).ceil() as u32).max(1))
+        (
+            ((a.width() * s).ceil() as u32).max(1),
+            ((a.height() * s).ceil() as u32).max(1),
+        )
     }
 
     /// The area drawn, in scene units: the padded bounds, widened by a fraction
@@ -105,7 +113,16 @@ fn path_data(segs: &[Seg]) -> String {
             Seg::L(p) => write!(d, "L{} {}", n(p.x), n(p.y)),
             Seg::Q(c, p) => write!(d, "Q{} {} {} {}", n(c.x), n(c.y), n(p.x), n(p.y)),
             Seg::C(a, b, p) => {
-                write!(d, "C{} {} {} {} {} {}", n(a.x), n(a.y), n(b.x), n(b.y), n(p.x), n(p.y))
+                write!(
+                    d,
+                    "C{} {} {} {} {} {}",
+                    n(a.x),
+                    n(a.y),
+                    n(b.x),
+                    n(b.y),
+                    n(p.x),
+                    n(p.y)
+                )
             }
             Seg::Z => write!(d, "Z"),
         }
@@ -120,7 +137,14 @@ fn glyph_data(cmds: &[GCmd]) -> String {
         match *c {
             GCmd::M(x, y) => write!(d, "M{} {}", n(x as f64), n(y as f64)),
             GCmd::L(x, y) => write!(d, "L{} {}", n(x as f64), n(y as f64)),
-            GCmd::Q(a, b, x, y) => write!(d, "Q{} {} {} {}", n(a as f64), n(b as f64), n(x as f64), n(y as f64)),
+            GCmd::Q(a, b, x, y) => write!(
+                d,
+                "Q{} {} {} {}",
+                n(a as f64),
+                n(b as f64),
+                n(x as f64),
+                n(y as f64)
+            ),
             GCmd::C(a, b, c, e, x, y) => write!(
                 d,
                 "C{} {} {} {} {} {}",
@@ -151,7 +175,9 @@ fn matrix(a: &Affine) -> String {
 }
 
 fn escape_attr(s: &str) -> String {
-    s.replace('&', "&amp;").replace('"', "&quot;").replace('<', "&lt;")
+    s.replace('&', "&amp;")
+        .replace('"', "&quot;")
+        .replace('<', "&lt;")
 }
 
 /// Renders the scene as an SVG document.
@@ -162,7 +188,11 @@ pub fn to_svg(scene: &Scene, opts: &ExportOptions) -> String {
     let mut out = String::with_capacity(64 * 1024);
 
     let _ = writeln!(out, r#"<?xml version="1.0" encoding="UTF-8"?>"#);
-    let title = if scene.name.is_empty() { "QSpice schematic".to_owned() } else { format!("QSpice symbol {}", scene.name) };
+    let title = if scene.name.is_empty() {
+        "QSpice schematic".to_owned()
+    } else {
+        format!("QSpice symbol {}", scene.name)
+    };
     let _ = writeln!(
         out,
         r#"<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="{pw}" height="{ph}" viewBox="{} {} {} {}">"#,
@@ -171,7 +201,11 @@ pub fn to_svg(scene: &Scene, opts: &ExportOptions) -> String {
         n(area.width()),
         n(area.height())
     );
-    let _ = writeln!(out, "<title>{}</title>", escape_attr(&title).replace('"', ""));
+    let _ = writeln!(
+        out,
+        "<title>{}</title>",
+        escape_attr(&title).replace('"', "")
+    );
 
     // Glyph outlines, defined once and reused.
     let mut used: BTreeSet<u16> = BTreeSet::new();
@@ -233,9 +267,18 @@ fn write_path(out: &mut String, p: &PathPrim, opts: &ExportOptions) {
     }
     if let Some(s) = &p.stroke {
         // Pixel widths become units through the export's own resolution.
-        let k = if s.cosmetic { opts.line_scale() / opts.scale() } else { 1.0 };
+        let k = if s.cosmetic {
+            opts.line_scale() / opts.scale()
+        } else {
+            1.0
+        };
         let width = (s.width * k).max(opts.min_stroke_px / opts.scale());
-        let _ = write!(out, r#" stroke="{}" stroke-width="{}""#, color(s.color), n(width));
+        let _ = write!(
+            out,
+            r#" stroke="{}" stroke-width="{}""#,
+            color(s.color),
+            n(width)
+        );
         if s.round {
             out.push_str(r#" stroke-linecap="round" stroke-linejoin="round""#);
         }
@@ -255,12 +298,21 @@ fn write_text(out: &mut String, t: &TextPrim, upm: f64) {
         // glyph units (Y up) → text space (Y down) → scene
         let local = Affine::new(t.block.scale, 0.0, 0.0, -t.block.scale, g.x, g.y);
         let m = local.then(&t.xf);
-        let _ = writeln!(out, r##"<use xlink:href="#g{}" transform="{}"/>"##, g.gid, matrix(&m));
+        let _ = writeln!(
+            out,
+            r##"<use xlink:href="#g{}" transform="{}"/>"##,
+            g.gid,
+            matrix(&m)
+        );
     }
     out.push_str("</g>\n");
     if !t.block.bars.is_empty() {
         let w = t.block.bar_width * t.xf.scale_factor();
-        let _ = write!(out, r#"<path stroke="{col}" stroke-width="{}" fill="none" d=""#, n(w));
+        let _ = write!(
+            out,
+            r#"<path stroke="{col}" stroke-width="{}" fill="none" d=""#,
+            n(w)
+        );
         for b in &t.block.bars {
             let a = t.xf.apply(Pt::new(b.x0, b.y));
             let c = t.xf.apply(Pt::new(b.x1, b.y));
@@ -300,7 +352,9 @@ mod tests {
             Some(tag[i..i + tag[i..].find('"').unwrap()].to_string())
         };
         let w = attr("stroke-width").unwrap().parse().unwrap();
-        let d = attr("stroke-dasharray").map(|d| d.split(' ').map(|v| v.parse().unwrap()).collect()).unwrap_or_default();
+        let d = attr("stroke-dasharray")
+            .map(|d| d.split(' ').map(|v| v.parse().unwrap()).collect())
+            .unwrap_or_default();
         (w, d)
     }
 
@@ -308,16 +362,25 @@ mod tests {
     fn default_width_lines_keep_their_pixel_width_across_resolutions() {
         let sc = scene("«schematic\n  «line (0,0) (500,0) 0 1 0x1000000 -1 -1»\n»\n");
         let at = |dpi: f64| {
-            let o = ExportOptions { dpi, ..ExportOptions::default() };
+            let o = ExportOptions {
+                dpi,
+                ..ExportOptions::default()
+            };
             let (w, d) = stroke_of(&to_svg(&sc, &o));
             // in output pixels
-            (w * o.scale(), d.iter().map(|v| v * o.scale()).collect::<Vec<_>>())
+            (
+                w * o.scale(),
+                d.iter().map(|v| v * o.scale()).collect::<Vec<_>>(),
+            )
         };
         let near = |a: f64, b: f64| (a - b).abs() < 0.01;
         // up to 300 dpi: 1.5 px thick, dashes 3 and 1 widths long, however the dpi
         for dpi in [100.0, 150.0, 300.0] {
             let (w, d) = at(dpi);
-            assert!(near(w, 1.5) && near(d[0], 4.5) && near(d[1], 1.5), "{dpi}: {w} {d:?}");
+            assert!(
+                near(w, 1.5) && near(d[0], 4.5) && near(d[1], 1.5),
+                "{dpi}: {w} {d:?}"
+            );
         }
         // above it the line thickens in proportion, so it keeps its width on paper
         let (w, d) = at(1200.0);
@@ -329,7 +392,13 @@ mod tests {
         // width 2 -> 3 units, whatever the resolution (once that is at least one pixel)
         let sc = scene("«schematic\n  «line (0,0) (500,0) 2 0 0x1000000 -1 -1»\n»\n");
         for dpi in [600.0, 1200.0] {
-            let (w, _) = stroke_of(&to_svg(&sc, &ExportOptions { dpi, ..ExportOptions::default() }));
+            let (w, _) = stroke_of(&to_svg(
+                &sc,
+                &ExportOptions {
+                    dpi,
+                    ..ExportOptions::default()
+                },
+            ));
             assert!((w - 3.0).abs() < 1e-9, "{dpi}: {w}");
         }
     }
@@ -352,7 +421,13 @@ mod tests {
         assert!(svg.contains("<defs>"));
         // opaque background by default, none when transparent
         assert!(svg.contains("<rect "));
-        let t = to_svg(&s, &ExportOptions { transparent: true, ..Default::default() });
+        let t = to_svg(
+            &s,
+            &ExportOptions {
+                transparent: true,
+                ..Default::default()
+            },
+        );
         assert!(!t.contains("<rect "));
         let (w, h) = ExportOptions::default().pixel_size(&s);
         assert!(w > 200 && h > 20, "{w}x{h}");
